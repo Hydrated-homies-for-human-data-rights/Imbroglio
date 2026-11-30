@@ -88,7 +88,8 @@ def test_new_text_stores_a_version_and_a_change_event(conn, monkeypatch):
 
 CLEAN = POLICY + ("We won’t sell your personal information. “Partners” means the companies "
                   "we share data with, and the user’s choices are listed below. ") * 5
-GARBLED = CLEAN.replace("’", "â€™").replace("“", "â€œ").replace("”", "â€\x9d")
+# what the pre-Nov 22 bug stored: the UTF-8 bytes read as Latin-1
+GARBLED = CLEAN.encode("utf-8").decode("latin-1")
 
 
 def test_a_page_that_only_comes_back_decoded_properly_is_not_a_change(conn, monkeypatch):
