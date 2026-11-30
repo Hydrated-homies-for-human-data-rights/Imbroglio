@@ -3,7 +3,9 @@ record whether its text changed. Detect-only: nothing is rated here, so a
 recheck costs no model calls. A changed document gets a new version and a
 change event; ratings keep coming from the newest version that has been
 rated (db.site_findings, api._documents) until someone rates the new one
-(`cli extract --all`).
+(`cli extract --all`). A page that only comes back decoded properly (the
+same words, without the garbling of the pre-Nov 22 charset bug) is stored as
+a new version but is not a change (is_encoding_repair).
 
     python -m imbroglio.cli recheck                    # everything not checked in RECHECK_DAYS
     python -m imbroglio.cli recheck --every-days 0 --domain steampowered.com
@@ -23,6 +25,7 @@ from __future__ import annotations
 import difflib
 import logging
 import os
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -102,6 +105,26 @@ def _fetch(url: str, doc_type: str, session: requests.Session,
     return normalize(text), method
 
 
+# Text stored before the Nov 22 charset fix was UTF-8 read as Latin-1, so a
+# curly apostrophe came out as "â€™" (or just "â" once normalize dropped the
+# control characters). Fetching such a page again gives clean text, and before
+# this check every one of those counted as a policy change: 89 of 319 flags
+# in the Nov 30 audit.
+_MOJIBAKE = re.compile(r"[ÃÂâ€�]")
+
+
+def _words(text: str) -> list[str]:
+    return re.sub(r"[^A-Za-z0-9]+", " ", text).lower().split()
+
+
+def is_encoding_repair(old: str, new: str) -> bool:
+    """True when `new` is `old` decoded properly: the same words in the same
+    order, with fewer garbling marks. Comparing plain letters alone would hide
+    a real edit to a page written in another script, so the old text has to
+    show the garbling the new text lost."""
+    return _words(old) == _words(new) and len(_MOJIBAKE.findall(old)) > len(_MOJIBAKE.findall(new))
+
+
 def _diff_note(old: str, new: str) -> str:
     added = removed = 0
     for line in difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=0):
@@ -137,6 +160,15 @@ def check_one(conn, row: tuple[int, str, str, str], session: requests.Session,
             # No change event: the audit counts these separately.
             check.outcome, check.version_id = "reverted", older[0]
             check.note = f"same as stored version {older[0]}; {_diff_note(latest_text, text)}"
+        elif is_encoding_repair(latest_text, text):
+            # The clean copy is kept for the next rating, but nothing changed
+            # for a reader: no change event, and the check counts as unchanged.
+            # The rating stays on the version it was made from (RATED_FIRST).
+            check.outcome, check.version_id = "unchanged", latest_id
+            check.note = "same words, text decoded properly this time"
+            if not dry_run:
+                check.version_id = db.insert_version(conn, doc_id, digest, text, how)
+                check.note += f"; stored as version {check.version_id}"
         else:
             check.outcome = "changed"
             check.note = _diff_note(latest_text, text)
