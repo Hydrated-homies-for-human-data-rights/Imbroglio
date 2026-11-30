@@ -86,8 +86,8 @@ def test_new_text_stores_a_version_and_a_change_event(conn, monkeypatch):
         vid, check.version_id)
 
 
-CLEAN = ("We won’t sell your personal information. “Partners” means the companies "
-         "we share data with, and the user’s choices are listed below. ") * 20
+CLEAN = POLICY + ("We won’t sell your personal information. “Partners” means the companies "
+                  "we share data with, and the user’s choices are listed below. ") * 5
 GARBLED = CLEAN.replace("’", "â€™").replace("“", "â€œ").replace("”", "â€\x9d")
 
 
