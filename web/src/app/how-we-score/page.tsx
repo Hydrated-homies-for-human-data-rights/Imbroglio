@@ -99,6 +99,13 @@ const MEASUREMENTS: {
     what: "macro F1 for the baseline policy text classifier on the OPP-115 benchmark. Not yet used in live ratings.",
     when: "Oct 2026",
   },
+  {
+    figure: "93.8%",
+    value: 93.8,
+    what: "of the points where ToS;DR’s human reviewers and we answer the same question came out the same, on 297 sites they have fully graded (578 of 616). Their points were matched to our questions by rules we wrote, and the 38 disagreements are being checked by hand.",
+    when: "Nov 30, 2026",
+    rubric: "v0.3",
+  },
 ]
 
 // one fetch of each per request, however many sections use it
@@ -492,8 +499,7 @@ export default function HowWeScore() {
             })}
           </ul>
           <p className="part-note">
-            A figure that falls short is published with its method, not rounded up. Not measured yet: agreement with
-            ToS;DR’s human reviewers on individual findings.
+            A figure that falls short is published with its method, not rounded up.
           </p>
         </section>
 

@@ -16,7 +16,8 @@ Each figure says when it was measured. Rerun them as the system changes and upda
 | Quote verification, rubric v0, first 40 sites | 99.7% of 627 cited quotes found word for word | 95% | Oct 6, 2026 |
 | Classifier (TF-IDF + logistic regression, OPP-115 test split) | Macro F1 0.765 | 0.70 | Oct 2026 |
 | Run-to-run consistency (N2), rubric v0.2 | 88.4% of answers the same in all 3 runs (95% CI 85.9% to 91.0%) | 90% | Oct 30, 2026 |
-| Agreement with ToS;DR | Not usable yet (see below) | | |
+| Agreement with ToS;DR, rubric v0.3, 297 fully graded sites | 93.8% of comparable points agree (578 of 616, 95% CI 91.6% to 95.5%) | Measured | Nov 30, 2026 |
+| Change detection, 1,953 checks | Every text change on a fetched page caught; about 6.5 false alarms per 100 checks | At most 1 per 100 | Nov 30, 2026 |
 
 ## Discovery
 
@@ -136,11 +137,56 @@ can move the overall rating, which is why it agrees far less often than the answ
 `cli consistency` after any rubric or model change; the full per-question table is written by that
 command.
 
+## Agreement with ToS;DR
+
+Letter grades were too narrow to compare: in October, 30 of the 37 overlapping sites we checked were
+graded D or E, and every scheme correlated between -0.1 and 0.24. They also grade things outside
+privacy, like arbitration. So on November 30 we compared their individual points instead.
+
+ToS;DR's API refused requests (rate limit), so we read their public service pages (CC BY-SA) for the
+561 sites both projects rate, one page every few seconds. 320 of those are comprehensively graded.
+Each point is a claim that something is true ("Your personal data is not sold"). Plain rules map
+point titles to one of our 14 questions and say which of our answers agree or contradict it; each
+matched point is then compared with the site's live, verified answer under rubric v0.3.
+
+| Measure | Result |
+| --- | --- |
+| Agreement on fully graded sites, questions where we can disagree | 93.8% (578 of 616, 95% CI 91.6% to 95.5%), 297 sites |
+| Same, every overlapping site | 93.7% (698 of 745), 408 sites |
+| Matched points where our answer is in between | 52 |
+| Matched points where we have no verified answer | 215 of 1,309 (16%) |
+
+Deletion, export and security are left out of the headline: our answers to those have no "no" that
+could contradict a ToS;DR point, so they agree by construction (426 of 426). Two rules were dropped
+after reading what they matched: "ignores Do Not Track" is not the absence of an opt-out, and
+"terms may change without notice" is not about government requests. A random 20 of the agreements
+were read by hand and all 20 were about the same question on both sides.
+
+By question: selling data 98.3%, sensitive data 94.8%, retention 94.4%, government disclosure 93.3%,
+sharing for advertising 89.1% (mostly ToS;DR's "third-party cookies are used for advertising"
+against a policy that says data isn't shared for ads). Notice of government requests is the gap: on
+100 sites ToS;DR has a point and we have no verified answer.
+
+A first sort of the 38 disagreements (to be checked by a second person): 8 are our misreads, 9 are
+older ToS;DR points that the current policy contradicts, and 21 are different questions where both
+can be true. Three of the eight misreads are one pattern: "users must not upload sensitive data" or
+"we don't use sensitive data" read as "we don't collect it".
+
+## Change detection
+
+The recheck compares a hash of each document's whole normalized text, so on any check where the
+page is fetched, a change in its words can't be missed. From November 17 to 30 there were 1,953
+checks: 1,503 unchanged, 319 changed (289 documents), 4 reverted, 127 failed (6.5%, mostly bot
+checks), and failed checks can't say anything.
+
+The proposal's bar is at most one false alarm per 100 checks. 89 of the 319 changes (counted over
+all of them) were only the November 22 charset fix reading the same page correctly; each garbled
+document flips once. In a hand check of 30 changed documents picked at random, 20 were real wording
+changes, 7 were that charset fix, and 3 were page layout only (button text added to headings,
+section numbers, a section moved). That puts false alarms at about 6.5 per 100 checks, or about 1.6
+(95% CI 0.6 to 4.0) without the one-time charset repair. Comparing words instead of characters
+would remove the charset cases.
+
 ## Not measured yet
 
-- **Agreement with ToS;DR.** 37 of our sites are also graded by ToS;DR, but 30 of those are D or E,
-  so their letter grades are too narrow to compare against (every scheme correlated between -0.1 and
-  0.24). They also grade things outside privacy, like arbitration. We plan to compare against their
-  individual findings ("this service sells your data") instead of their letter grade.
-- **Change detection audit.** Waits on the daily change monitor.
 - **Retrieval.** Precision@k and MRR for clause retrieval, compared with whole-document extraction.
