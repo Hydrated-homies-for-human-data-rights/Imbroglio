@@ -86,6 +86,41 @@ def test_new_text_stores_a_version_and_a_change_event(conn, monkeypatch):
         vid, check.version_id)
 
 
+CLEAN = POLICY + ("We won’t sell your personal information. “Partners” means the companies "
+                  "we share data with, and the user’s choices are listed below. ") * 5
+# what the pre-Nov 22 bug stored: the UTF-8 bytes read as Latin-1
+GARBLED = CLEAN.encode("utf-8").decode("latin-1")
+
+
+def test_a_page_that_only_comes_back_decoded_properly_is_not_a_change(conn, monkeypatch):
+    did, vid = _doc(conn, text=GARBLED)
+    _serve(monkeypatch, CLEAN)
+    check = recheck.check_one(conn, _row(conn, did), requests.Session())
+    assert check.outcome == "unchanged" and check.version_id != vid
+    assert "decoded properly" in check.note
+    assert _counts(conn) == (2, 0, 1)   # the clean copy is kept, no change event
+    latest = conn.execute("SELECT normalized_text FROM document_versions WHERE id = %s",
+                          (check.version_id,)).fetchone()[0]
+    assert "won’t" in latest and "â" not in latest
+
+
+def test_a_real_edit_on_a_garbled_page_is_still_a_change(conn, monkeypatch):
+    did, _ = _doc(conn, text=GARBLED)
+    _serve(monkeypatch, CLEAN.replace("won’t sell", "may sell", 1))
+    check = recheck.check_one(conn, _row(conn, did), requests.Session())
+    assert check.outcome == "changed"
+    assert _counts(conn) == (2, 1, 1)
+
+
+def test_the_repair_test_needs_garbling_not_just_matching_latin_words():
+    # a page in another script: the Latin words match but the policy changed
+    old = "Privacy policy. " + "ข้อมูลจะถูกเก็บไว้ 15 วัน " * 30
+    new = "Privacy policy. " + "ข้อมูลจะถูกเก็บไว้ 15 วัน " * 29 + "ข้อมูลจะถูกขาย 15 วัน "
+    assert not recheck.is_encoding_repair(old, new)
+    assert recheck.is_encoding_repair(GARBLED, CLEAN)
+    assert not recheck.is_encoding_repair(CLEAN, GARBLED)   # going the other way is not a repair
+
+
 def test_going_back_to_an_older_text_is_reverted_not_a_change(conn, monkeypatch):
     did, first = _doc(conn)
     _serve(monkeypatch, CHANGED)
