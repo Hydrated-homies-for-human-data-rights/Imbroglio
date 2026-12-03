@@ -35,7 +35,7 @@ const ROUTE: Stop[] = [
   { id: "close-r", side: "center" },
 ]
 
-const UPDATED = "November 20, 2026"
+const UPDATED = "December 3, 2026"
 
 const SHORT: [string, string][] = [
   ["No accounts.", "Nothing here asks who you are."],
@@ -43,6 +43,73 @@ const SHORT: [string, string][] = [
   ["The extension never sends the name of the site you’re on.", "It sends the first three characters of a scrambled version of it, which many sites share."],
   ["We don’t sell or share anything about you,", "and we don’t train AI models on anything you send us."],
 ]
+
+// One lookup, drawn: what the extension works out on your computer, the
+// three characters that travel, and what comes back. The hash is the real
+// SHA-256 of "facebook.com" (311 is its prefix), the same one
+// extension/background.js computes. What comes back is what /v1/lookup/311
+// returned on Dec 3, 2026 (two rated sites, Facebook rated Extensive 46);
+// it's an example, so it isn't refreshed.
+const HASH = "31193328f8e21dfb6c99f322d22d7b0b"
+const FLOW: { where: string; away?: boolean; what: React.ReactNode; note: string }[] = [
+  {
+    where: "In your browser",
+    what: <>facebook.com</>,
+    note: "The extension turns the site’s name into a hash it can’t be turned back from.",
+  },
+  {
+    where: "Sent to imbroglio.io",
+    away: true,
+    what: <b className="flow-sent">311</b>,
+    note: "Only the first three characters, which many sites share.",
+  },
+  {
+    where: "Sent back",
+    away: true,
+    what: <>31164e…  311933…</>,
+    note: "Every rated site whose hash starts the same, as hashes. No names.",
+  },
+  {
+    where: "In your browser",
+    what: <>Extensive · 46</>,
+    note: "The extension finds the full hash among them and shows that site’s rating.",
+  },
+]
+const NEVER = ["the site’s name", "the full hash", "the page you’re on", "what you type", "your settings"]
+
+function LookupFlow() {
+  return (
+    <figure className="flow" aria-labelledby="flow-cap">
+      <figcaption id="flow-cap" className="eyebrow mono">
+        One lookup, for facebook.com
+      </figcaption>
+      <ol className="flow-steps">
+        {FLOW.map((f, i) => (
+          <li key={i} className={f.away ? "away" : undefined}>
+            <span className="flow-where mono">{f.where}</span>
+            <span className="flow-what">
+              {i === 0 ? (
+                <>
+                  {f.what}
+                  <code className="flow-hash">
+                    <b>311</b>
+                    {HASH.slice(3)}…
+                  </code>
+                </>
+              ) : (
+                f.what
+              )}
+            </span>
+            <span className="flow-note">{f.note}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="flow-never">
+        <span className="mono">Never leaves your browser:</span> {NEVER.join(", ")}.
+      </p>
+    </figure>
+  )
+}
 
 export default function PrivacyPage() {
   return (
@@ -93,6 +160,7 @@ export default function PrivacyPage() {
                 It asks about a scrambled name, never the site itself
               </h2>
               <div className="chapter-body">
+                <LookupFlow />
                 <p>
                   To show a rating, the extension needs to know which site the current tab is on. It turns the site’s
                   name (say, example.com) into a SHA-256 hash, a long string of letters and numbers that can’t be
@@ -191,12 +259,10 @@ export default function PrivacyPage() {
               <div className="chapter-body">
                 <p>
                   If we change what we collect, we’ll update this page and its date before the change takes effect.
-                  Imbroglio is open source, so you can also read exactly what the code does.
                 </p>
                 <p>
-                  Questions, corrections or a security problem: <Link href="/report">tell us</Link>. Imbroglio is a
-                  senior capstone project at Metropolitan State University of Denver, built by the team on the{" "}
-                  <Link href="/about">About</Link> page.
+                  Questions, corrections or a security problem: <Link href="/report">tell us</Link>. Imbroglio is
+                  made by the team on the <Link href="/about">About</Link> page.
                 </p>
               </div>
             </Reach>

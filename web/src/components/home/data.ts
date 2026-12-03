@@ -201,3 +201,19 @@ export const TIER_WORD: Record<Tier, string> = {
   UNCLEAR: "Unclear",
   INFO: "Info",
 }
+
+// How long the documents take to read, for the front page's reading-time
+// band. Word counts are of the latest stored version of each document
+// (whitespace-separated words of document_versions.normalized_text), counted
+// 2026-12-03; `typical` is the median over the 440 rated sites that have both
+// documents. `rating` is the words in tiktok.com's report summary (the
+// verdict block), rounded. Reading speed is the adult average for silent
+// reading of non-fiction, 238 words a minute (Brysbaert, 2019).
+export const READING = {
+  measured: "Dec 3, 2026",
+  wpm: 238,
+  source: "https://doi.org/10.1016/j.jml.2019.104047",
+  site: { domain: "tiktok.com", name: "TikTok", privacy: 4_204, terms: 6_608 },
+  typical: { words: 8_697, sites: 440 },
+  rating: 140,
+}

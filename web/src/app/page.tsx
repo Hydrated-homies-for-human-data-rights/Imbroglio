@@ -14,6 +14,7 @@ import {
   FIGURES,
   FIRST_THREAD,
   INDEX,
+  READING,
   RECENT,
   RECENT_AS_OF,
   showable,
@@ -288,6 +289,70 @@ async function LiveRecentRows() {
   return <RecentRows rows={await liveRecent()} />
 }
 
+// Why nobody reads them: minutes to read one site's documents against
+// minutes to read its rating, drawn to the same scale (data.ts READING).
+function ReadingTime() {
+  const { wpm, site, typical, rating } = READING
+  const min = (words: number) => words / wpm
+  const total = site.privacy + site.terms
+  const longest = min(total)
+  const pct = (words: number) => `${(min(words) / longest) * 100}%`
+  const words = (n: number) => `${n.toLocaleString("en-US")} words`
+  const label = (n: number) => `${Math.round(min(n))} min`
+  return (
+    <section className="band reading" aria-labelledby="reading-h">
+      <div className="eyebrow mono">Why nobody reads them</div>
+      <h2 id="reading-h">
+        {Math.round(longest)} minutes to read {site.name}’s. Under a minute to read ours.
+      </h2>
+      <ul className="read-rows">
+        <li>
+          <span className="read-what">
+            {site.name}’s privacy policy and terms
+            <small>
+              {words(total)}: <span className="key-policy">policy {site.privacy.toLocaleString("en-US")}</span>,{" "}
+              <span className="key-terms">terms {site.terms.toLocaleString("en-US")}</span>
+            </small>
+          </span>
+          <span className="read-bar">
+            <i style={{ width: pct(site.privacy) }} />
+            <i className="terms" style={{ width: pct(site.terms) }} />
+          </span>
+          <b className="read-min">{label(total)}</b>
+        </li>
+        <li>
+          <span className="read-what">
+            The typical site we rate
+            <small>{words(typical.words)}</small>
+          </span>
+          <span className="read-bar">
+            <i style={{ width: pct(typical.words) }} />
+          </span>
+          <b className="read-min">{label(typical.words)}</b>
+        </li>
+        <li className="ours">
+          <span className="read-what">
+            {site.name}’s rating on Imbroglio
+            <small>about {rating} words</small>
+          </span>
+          <span className="read-bar">
+            <i style={{ width: pct(rating) }} />
+          </span>
+          <b className="read-min">{Math.round(min(rating) * 60)} sec</b>
+        </li>
+      </ul>
+      <p className="read-note">
+        At {wpm} words a minute, the average adult reading speed (
+        <a href={READING.source} target="_blank" rel="noopener noreferrer">
+          Brysbaert, 2019
+        </a>
+        ). Word counts from the documents we store, {READING.measured}. Typical is the middle of the{" "}
+        {typical.sites} sites we have both documents for.
+      </p>
+    </section>
+  )
+}
+
 export default function Home() {
   return (
     <div className="home">
@@ -338,6 +403,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <ReadingTime />
 
       <section className="band" aria-labelledby="doc-h">
         <div className="eyebrow mono">A real policy</div>

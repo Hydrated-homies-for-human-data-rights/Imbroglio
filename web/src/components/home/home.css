@@ -1749,3 +1749,99 @@
     border-top-color: transparent;
   }
 }
+
+/* ---- why nobody reads them: reading time, drawn to one scale ---- */
+.reading .read-rows {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.reading .read-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.reading .read-what {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.reading .read-what small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reading .read-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.reading .read-bar i {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: #8b98a8;
+}
+.reading .read-bar i.terms {
+  background: #b9c1cb;
+}
+.reading li.ours .read-bar i {
+  background: var(--pink-deep);
+}
+.reading .read-min {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.reading li.ours .read-min {
+  color: var(--pink-ink);
+}
+.reading .read-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.reading .read-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--pink-deep);
+}
+@media (max-width: 700px) {
+  .reading .read-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+  }
+  .reading .read-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .reading .read-min {
+    font-size: 22px;
+  }
+}
+/* the two shades in the first bar, keyed in the word count */
+.reading .key-policy,
+.reading .key-terms {
+  white-space: nowrap;
+}
+.reading .key-policy::before,
+.reading .key-terms::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  background: #8b98a8;
+}
+.reading .key-terms::before {
+  background: #b9c1cb;
+}

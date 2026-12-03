@@ -57,6 +57,23 @@ const BUILT = [
   "Published rules turn what’s left into a rating. No model decides one.",
 ]
 
+// How it grew, from the git history and the release notes. The last stop
+// is today's count of rated sites.
+const SO_FAR: { when: string; what: string }[] = [
+  { when: "Sep 1, 2026", what: "First code: can a model pull the right sentences out of a privacy policy?" },
+  { when: "Oct 6", what: "The first published rules for turning answers into a rating." },
+  { when: "Oct 27", what: "The browser extension starts showing real ratings." },
+  { when: "Nov 2", what: "Anyone can ask for a new site and watch it get read and rated." },
+  { when: "Nov 17", what: "Rubric v0.3, the rules every rating uses today." },
+  { when: "Nov 21", what: "The extension goes live in the Chrome Web Store." },
+  { when: "Dec 3", what: "A page for companies: which of their sentences cost them points." },
+]
+
+async function TodayCount() {
+  const sites = await ratedSites()
+  return sites ? <>{sites.length.toLocaleString("en-US")} sites rated, and counting.</> : <>Still going.</>
+}
+
 // How many sites are rated today, from the same list the every-site page
 // shows. Nothing when the API can't be reached.
 async function SiteCount() {
@@ -91,12 +108,11 @@ export default function AboutPage() {
             <Reach className="chapter">
               <h2 id="start-h">
                 <span className="eyebrow mono">01 · Where it started</span>
-                A capstone, and a question nobody could answer
+                A question nobody could answer
               </h2>
               <div className="chapter-body">
                 <p>
-                  A senior capstone at MSU Denver, fall 2026, built around one question: what am I actually agreeing
-                  to?
+                  It started in fall 2026 with one question: what am I actually agreeing to?
                 </p>
                 <ul className="camps">
                   <li>
@@ -140,8 +156,33 @@ export default function AboutPage() {
               </div>
             </Reach>
 
-            <Chapter id="team" eyebrow="03 · The team" title="Four people, one semester" wide>
-              <p>MSU Denver computer science students, building Imbroglio for CS 4360 Senior Experience. Everyone writes code.</p>
+            <Reach className="chapter">
+              <h2 id="sofar-h">
+                <span className="eyebrow mono">03 · So far</span>
+                From one test to a site you can use
+              </h2>
+              <div className="chapter-body wide">
+                <ol className="timeline">
+                  {SO_FAR.map((t) => (
+                    <li key={t.when}>
+                      <span className="when mono">{t.when}</span>
+                      <span>{t.what}</span>
+                    </li>
+                  ))}
+                  <li className="today">
+                    <span className="when mono">Today</span>
+                    <span>
+                      <Suspense fallback={<>Still going.</>}>
+                        <TodayCount />
+                      </Suspense>
+                    </span>
+                  </li>
+                </ol>
+              </div>
+            </Reach>
+
+            <Chapter id="team" eyebrow="04 · The team" title="The people behind it" wide>
+              <p>We met as computer science students at MSU Denver. Everyone writes code.</p>
               <ul className="people">
                 {TEAM.map((p) => (
                   <Reach as="li" key={p.name}>
@@ -154,7 +195,7 @@ export default function AboutPage() {
 
             <Reach className="chapter">
               <h2 id="principles-h">
-                <span className="eyebrow mono">04 · How we work</span>
+                <span className="eyebrow mono">05 · How we work</span>
                 The rules we don’t break
               </h2>
               <div className="chapter-body wide">
