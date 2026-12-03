@@ -11,8 +11,8 @@ import { FALLBACK_MESSAGE } from "@/lib/failure"
 // on. The worker's own log lines are technical, so they are folded into
 // four steps and the latest line is shown underneath as detail. When the
 // job finishes, the report opens by itself: in place when this is already the
-// site's page, otherwise by going to it. Not in the UX team's design yet:
-// plain, like the other in-between states.
+// site's page, otherwise by going to it. The steps are knots on a pink thread
+// (styles in home/home.css, .req-*).
 
 const STEPS = ["Finding the documents", "Storing them", "Reading them with the model", "Rating"] as const
 
@@ -141,23 +141,19 @@ function ProgressBox({
   reportPath: string
   onReport: boolean
 }) {
-  const report = (
-    <Link className="underline" href={reportPath}>
-      See the report
-    </Link>
-  )
+  const report = <Link href={reportPath}>See the report</Link>
 
   if (view.kind === "lost") {
-    return <p className="mt-4 text-sm">We lost track of this request. {report} to check on {domain}.</p>
+    return <p className="req-note">We lost track of this request. {report} to check on {domain}.</p>
   }
   if (view.kind === "slow") {
     return (
-      <p className="mt-4 text-sm">
+      <p className="req-note">
         This is taking longer than usual. Check back later; the site page will update.
         {!onReport && (
           <>
             {" "}
-            <Link className="underline" href={reportPath}>
+            <Link href={reportPath}>
               Go to the {domain} page
             </Link>
             .
@@ -168,7 +164,7 @@ function ProgressBox({
   }
   if (view.kind === "failed") {
     return (
-      <div className="mt-4 rounded-lg border border-[#e3c4c0] bg-[#fbf2f1] px-4 py-3 text-sm text-[#8a3328]">
+      <div className="req-box bad">
         {view.failure?.message ?? `Something went wrong on our side while we were reading ${domain}.`} You can
         request it again in a few minutes.
       </div>
@@ -176,10 +172,10 @@ function ProgressBox({
   }
   if (view.kind === "done") {
     return (
-      <div className="mt-4 rounded-lg border border-[#b9d8c4] bg-[#f1f8f3] px-4 py-3 text-sm text-[#35694a]">
+      <div className="req-box ok">
         {view.found ? (
           <>
-            Done. Opening the report… <span className="text-[#5f7a66]">({report} if it doesn’t open)</span>
+            Done. Opening the report… <span className="req-aside">({report} if it doesn’t open)</span>
           </>
         ) : (
           <>
@@ -187,7 +183,7 @@ function ProgressBox({
             {onReport ? (
               "Loading what we tried…"
             ) : (
-              <Link className="underline" href={reportPath}>
+              <Link href={reportPath}>
                 See what we tried and what you can do
               </Link>
             )}
@@ -199,8 +195,8 @@ function ProgressBox({
 
   const step = view.kind === "running" ? view.step : -1
   return (
-    <div className="mt-4 rounded-lg border border-[#ccd5de] bg-white px-4 py-3 text-sm">
-      <p className="font-medium text-[#243c52]">
+    <div className="req-box">
+      <p className="req-head">
         {view.kind === "queued"
           ? view.ahead > 0
             ? `Queued: ${view.ahead} ${view.ahead === 1 ? "site" : "sites"} ahead of ${domain}.`
@@ -209,22 +205,12 @@ function ProgressBox({
             ? `Analyzing ${domain}. Most sites take one to three minutes.`
             : `Checking on ${domain}…`}
       </p>
-      <ol className="mt-2 grid gap-1">
+      <ol className="req-steps">
         {STEPS.map((label, i) => {
           const state = i < step ? "done" : i === step ? "now" : "todo"
           return (
-            <li
-              key={label}
-              className={`flex items-center gap-2 ${
-                state === "done" ? "text-[#35694a]" : state === "now" ? "text-[#243c52]" : "text-[#9aa6b3]"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`inline-block h-2 w-2 rounded-full ${
-                  state === "done" ? "bg-[#4d8b65]" : state === "now" ? "animate-pulse bg-[#245f9e]" : "bg-[#d4dbe2]"
-                }`}
-              />
+            <li key={label} data-state={state}>
+              <span aria-hidden="true" className="knot" />
               {label}
               {state === "done" && <span className="sr-only"> (done)</span>}
             </li>
@@ -232,7 +218,7 @@ function ProgressBox({
         })}
       </ol>
       {view.kind === "running" && view.line && (
-        <p className="mt-2 truncate font-mono text-xs text-[#66778a]" title={view.line}>
+        <p className="req-line" title={view.line}>
           {view.line}
         </p>
       )}

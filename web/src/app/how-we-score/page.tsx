@@ -6,6 +6,7 @@ import { BottomBar, Masthead, Verdict } from "@/components/home/chrome"
 import { TIER_WORD } from "@/components/home/data"
 import { Reach } from "@/components/home/reach"
 import Thread, { type Stop } from "@/components/home/Thread"
+import OpenFromHash from "@/components/score/OpenFromHash"
 import TryRules, { type Preset } from "@/components/score/TryRules"
 import { getRubric, getSite, type RubricInfo } from "@/lib/api"
 import { signed } from "@/lib/format"
@@ -20,13 +21,17 @@ export const metadata: Metadata = {
     "One sentence followed from a privacy policy to a rating, the scorer's rules to try for yourself, and how accurate it is.",
 }
 
-// "How we score" (requirement F5). One real sentence followed down the
-// thread through the five steps, then the scorer's rules to try: every
+// "How we score" (requirement F5). The four steps in one row first, then one
+// real sentence followed down the thread through them (each step folded until
+// a reader opens it), then the scorer's rules to try: every
 // question and answer comes from the API at request time (GET /v1/rubric),
 // so this page can never disagree with the scorer.
 
+// From the sheet down to the four steps, along them to the left, then down
+// the left rail past the folded steps.
 const ROUTE: Stop[] = [
   { id: "sheet", side: "bottom" },
+  { id: "steps", side: "left" },
   { id: "rail-top", side: "center" },
   { id: "rail-bottom", side: "center" },
 ]
@@ -50,6 +55,8 @@ const EX = {
   status: "private_content",
   meaning: "Users’ private content or AI conversations are used to train AI models",
   evidence: ["train", "machine learning"],
+  // the part of the quote the hero shows; it must stay a piece of `quote`
+  excerpt: "train, test, and improve technology, such as machine learning models and algorithms",
 }
 
 // Measured figures, with when they were measured. Update these with each new
@@ -280,172 +287,211 @@ export default function HowWeScore() {
       <Masthead current="/how-we-score" />
       <main className="page-main" id="main">
         <section className="hero" aria-labelledby="hws-h1">
-          <div className="page-head">
-            <div className="eyebrow mono">How we score</div>
-            <h1 id="hws-h1">Every rating is a sentence you can check.</h1>
-            <p className="lede">
-              We ask the same fourteen questions of every privacy policy and terms of service. A model answers and
-              must quote the document. Our code throws out any quote it can’t find, and turns the rest into ratings
-              with rules anyone can read, and try.
-            </p>
-          </div>
-          <figure className="sheet">
-            <figcaption className="mono">
-              <span>
-                {EX.domain} · {EX.title}
-              </span>
+          <div className="eyebrow mono">How we score</div>
+          <h1 id="hws-h1">Every rating is a sentence you can check.</h1>
+          {/* the sentence itself, set across the page like an exhibit: where it
+              came from in the margin, the words the rating rests on in pink */}
+          <figure className="exhibit">
+            <figcaption className="exhibit-meta mono">
+              <span className="exhibit-site">{EX.domain}</span>
+              <span>{EX.title}</span>
               <span>
                 v{EX.version} · stored {EX.fetched}
               </span>
+              <span className="exhibit-line">line {EX.line}, shortened</span>
             </figcaption>
-            <div className="sheet-lines">
-              <span className="ln mono">{EX.line - 1}</span>
-              <span className="blank" style={{ width: "82%" }} />
-              <span className="ln mono hot">{EX.line}</span>
-              <span className="serif">
-                {EX.before}
-                <mark>{EX.quote}</mark>
-              </span>
-              <span className="ln mono">{EX.line + 1}</span>
-              <span className="blank" style={{ width: "64%" }} />
-            </div>
+            <blockquote className="exhibit-text serif">
+              <p>
+                <span className="lead-in">… and </span>
+                <mark>{EX.excerpt}</mark>
+                <span className="lead-in"> …</span>
+              </p>
+            </blockquote>
             <i data-thread="sheet" className="sheet-anchor" aria-hidden="true" />
           </figure>
+          <p className="lede">We ask every policy the same fourteen questions, and every answer has to quote it.</p>
         </section>
 
+        <section className="part short" aria-labelledby="short-h">
+          <p className="eyebrow mono">The short version</p>
+          <h2 id="short-h">Four steps from a policy to a rating.</h2>
+          <div className="method-line" data-thread="steps" aria-hidden="true" />
+          <ol className="stations">
+            <Reach as="li" className="station">
+              <div className="n">1</div>
+              <h3>Save</h3>
+              <p>We keep the exact policy from the site, and every version after it.</p>
+              <span className="station-ex mono">
+                v{EX.version} · saved {EX.fetched}
+              </span>
+              <a href="#step-1">See this step</a>
+            </Reach>
+            <Reach as="li" className="station">
+              <div className="n">2</div>
+              <h3>Ask</h3>
+              <p>A model answers the same fourteen questions for every site, and has to quote the policy.</p>
+              <span className="station-ex mono">14 questions · every answer quoted</span>
+              <a href="#step-2">See this step</a>
+            </Reach>
+            <Reach as="li" className="station">
+              <div className="n">3</div>
+              <h3>Check</h3>
+              <p>Our code throws out any quote that isn’t in the policy word for word.</p>
+              <span className="station-ex mono">✓ line {EX.line}, word for word</span>
+              <a href="#step-3">See this step</a>
+            </Reach>
+            <Reach as="li" className="station">
+              <div className="n">4</div>
+              <h3>Rate</h3>
+              <p>Published rules turn the answers into a rating and a score. No AI decides it.</p>
+              <span className="station-ex">
+                <Verdict tier="EXTENSIVE" />
+              </span>
+              <a href="#step-4">See this step</a>
+            </Reach>
+          </ol>
+        </section>
+
+        <OpenFromHash />
         <div className="body">
           <div className="rail" aria-hidden="true">
             <i data-thread="rail-top" style={{ position: "absolute", left: "50%", top: 0 }} />
             <i data-thread="rail-bottom" style={{ position: "absolute", left: "50%", bottom: 0 }} />
           </div>
           <div>
-            <p className="eyebrow mono follow">One sentence, start to finish</p>
+            <p className="follow">
+              <span className="eyebrow mono">Step by step</span> One sentence from {EX.domain}’s policy, through all
+              four steps.
+            </p>
             <ol className="stops">
               <Reach as="li" className="stop">
-                <p className="n mono">01 · Fetched and kept</p>
-                <h2>We store the exact text, and every version after it.</h2>
-                <p className="say">
-                  The document comes from the site itself. Each version is fingerprinted, so a quiet rewrite is caught,
-                  dated and rated again from scratch, and the old rating stays in the site’s history.
-                </p>
-                <dl className="ex-card ex-record mono">
-                  <div>
-                    <dt>Site</dt>
-                    <dd>{EX.domain}</dd>
-                  </div>
-                  <div>
-                    <dt>Document</dt>
-                    <dd>
-                      {EX.title} (updated {EX.updated})
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Version</dt>
-                    <dd>
-                      {EX.version}, fetched {EX.fetched}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Size</dt>
-                    <dd>
-                      {EX.lines} lines · {EX.chars} characters
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Fingerprint</dt>
-                    <dd>sha256 {EX.sha}</dd>
-                  </div>
-                </dl>
+                <details id="step-1" className="step">
+                  <summary>
+                    <span className="n mono">01 · Save</span>
+                    <h2>We store the exact text, and every version after it.</h2>
+                    <span className="say">
+                      Each version is fingerprinted, so a quiet rewrite gets caught and rated again.
+                    </span>
+                  </summary>
+                  <dl className="ex-card ex-record mono">
+                    <div>
+                      <dt>Site</dt>
+                      <dd>{EX.domain}</dd>
+                    </div>
+                    <div>
+                      <dt>Document</dt>
+                      <dd>
+                        {EX.title} (updated {EX.updated})
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Version</dt>
+                      <dd>
+                        {EX.version}, fetched {EX.fetched}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Size</dt>
+                      <dd>
+                        {EX.lines} lines · {EX.chars} characters
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Fingerprint</dt>
+                      <dd>sha256 {EX.sha}</dd>
+                    </div>
+                  </dl>
+                </details>
               </Reach>
 
               <Reach as="li" className="stop">
-                <p className="n mono">02 · Asked</p>
-                <h2>A model picks one answer from a fixed list, and has to quote.</h2>
-                <p className="say">
-                  Fourteen questions, the same for every site. The model can’t invent an answer: it chooses one of these
-                  and cites the sentence that supports it.
-                </p>
-                <Suspense fallback={<ChosenOnly />}>
-                  <AskedAnswers />
-                </Suspense>
+                <details id="step-2" className="step">
+                  <summary>
+                    <span className="n mono">02 · Ask</span>
+                    <h2>A model picks one answer from a fixed list, and has to quote.</h2>
+                    <span className="say">
+                      Fourteen questions, the same for every site.
+                    </span>
+                  </summary>
+                  <Suspense fallback={<ChosenOnly />}>
+                    <AskedAnswers />
+                  </Suspense>
+                </details>
               </Reach>
 
               <Reach as="li" className="stop">
-                <p className="n mono">03 · Checked in code</p>
-                <h2>The quote has to be there, word for word, and on topic.</h2>
-                <p className="say">
-                  Whitespace and curly quotes are forgiven. A changed word, a dropped “not”, or a sentence about
-                  something else is not.
-                </p>
-                <ul className="ex-card ex-checks">
-                  <li>
-                    <span className="ok" aria-label="Passed">
-                      ✓
+                <details id="step-3" className="step">
+                  <summary>
+                    <span className="n mono">03 · Check</span>
+                    <h2>The quote has to be there, word for word, and on topic.</h2>
+                    <span className="say">
+                      Curly quotes are forgiven. A changed word or a dropped “not” is not.
                     </span>
-                    <span>
-                      Found word for word in version {EX.version}, line {EX.line}.
-                    </span>
-                  </li>
-                  <li>
-                    <span className="ok" aria-label="Passed">
-                      ✓
-                    </span>
-                    <span>
-                      About the question: it contains the question’s evidence words{" "}
-                      {EX.evidence.map((w, i) => (
-                        <span key={w}>
-                          {i > 0 && " and "}“<mark>{w}</mark>”
-                        </span>
-                      ))}
-                      .
-                    </span>
-                  </li>
-                  <li className="fail">
-                    <span className="no" aria-label="Would fail">
-                      ✕
-                    </span>
-                    <span>
-                      What would fail: “we do not train models on your content” cited for a yes, or a sentence about
-                      cookies cited for this question. Thrown out, never shown, never scored.
-                    </span>
-                  </li>
-                </ul>
+                  </summary>
+                  <ul className="ex-card ex-checks">
+                    <li>
+                      <span className="ok" aria-label="Passed">
+                        ✓
+                      </span>
+                      <span>
+                        Found word for word in version {EX.version}, line {EX.line}.
+                      </span>
+                    </li>
+                    <li>
+                      <span className="ok" aria-label="Passed">
+                        ✓
+                      </span>
+                      <span>
+                        About the question: it contains the question’s evidence words{" "}
+                        {EX.evidence.map((w, i) => (
+                          <span key={w}>
+                            {i > 0 && " and "}“<mark>{w}</mark>”
+                          </span>
+                        ))}
+                        .
+                      </span>
+                    </li>
+                    <li className="fail">
+                      <span className="no" aria-label="Would fail">
+                        ✕
+                      </span>
+                      <span>
+                        What would fail: “we do not train models on your content” cited for a yes, or a sentence about
+                        cookies cited for this question. Thrown out, never shown, never scored.
+                      </span>
+                    </li>
+                  </ul>
+                </details>
               </Reach>
 
               <Reach as="li" className="stop">
-                <p className="n mono">04 · Rated by the rules</p>
-                <h2>Plain code turns the answer into a rating.</h2>
-                <p className="say">
-                  Each answer’s rating is fixed in the rubric ahead of time. A category takes its most concerning answer.
-                  No model decides a rating.
-                </p>
-                <div className="ex-flow">
-                  <div className="ex-card">
-                    <span>Private content or AI conversations used for training</span>
-                    <span className="concern">
-                      <Verdict tier="EXTENSIVE" /> high concern
+                <details id="step-4" className="step">
+                  <summary>
+                    <span className="n mono">04 · Rate</span>
+                    <h2>Plain code turns the answers into a rating.</h2>
+                    <span className="say">
+                      Every answer’s rating is set in advance, and a site is never rated below its worst category.
                     </span>
+                  </summary>
+                  <div className="ex-flow">
+                    <div className="ex-card">
+                      <span>Private content or AI conversations used for training</span>
+                      <span className="concern">
+                        <Verdict tier="EXTENSIVE" /> high concern
+                      </span>
+                    </div>
+                    <span className="arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <div className="ex-card">
+                      <span>AI and model training</span>
+                      <Verdict tier="EXTENSIVE" />
+                    </div>
                   </div>
-                  <span className="arrow" aria-hidden="true">
-                    →
-                  </span>
-                  <div className="ex-card">
-                    <span>AI and model training</span>
-                    <Verdict tier="EXTENSIVE" />
-                  </div>
-                </div>
-              </Reach>
-
-              <Reach as="li" className="stop">
-                <p className="n mono">05 · The site</p>
-                <h2>The site’s rating counts every concern.</h2>
-                <p className="say">
-                  One high concern makes a site Extensive. The overall rating is never below its worst category and
-                  never an average, and the quote travels with it wherever it is shown.
-                </p>
-                <Suspense fallback={<SiteFallback />}>
-                  <SiteNow />
-                </Suspense>
+                  <Suspense fallback={<SiteFallback />}>
+                    <SiteNow />
+                  </Suspense>
+                </details>
               </Reach>
             </ol>
           </div>
@@ -453,12 +499,12 @@ export default function HowWeScore() {
 
         <section className="part" id="try" aria-labelledby="try-h">
           <p className="eyebrow mono">The scale</p>
-          <h2 id="try-h">From 100, minus what the documents allow. Try it.</h2>
+          <h2 id="try-h">
+            From 100, minus what the documents allow. <span className="try-mark">Try it.</span>
+          </h2>
           <p className="part-lede">
             A site starts at 100 and loses 65 points for each severe concern, 42 for each high one and 12 for each
-            medium one. The rating sets the range the score stays in, and a site that says too little gets no score at
-            all. These are the scorer’s real rules: pick the answer a policy gives to each question and watch what it
-            would be rated.
+            medium one.
           </p>
           <Suspense fallback={<RulesFallback />}>
             <Rules />
@@ -506,20 +552,19 @@ export default function HowWeScore() {
         <section className="part closing" aria-label="What a rating is and isn’t">
           <div>
             <p className="eyebrow mono">What a rating is not</p>
-            <p>
-              A rating describes what the documents say, as we stored them on the date shown. It is not a judgment of a
-              company’s intentions, not a measure of what actually happens to your data, and not legal advice. A site
-              that discloses a practice plainly can rate worse than one that says nothing, which is why Not disclosed is
-              always its own answer and never counted as good. Sites that block automated visitors have no document and
-              no rating until someone supplies the policy by hand.
-            </p>
+            <p>It describes what the documents said on the date shown. It is not:</p>
+            <ul className="nots">
+              <li>a judgment of a company’s intentions</li>
+              <li>a measure of what really happens to your data</li>
+              <li>legal advice</li>
+            </ul>
+            <p>Saying nothing is never counted as good: Not disclosed is always its own answer.</p>
           </div>
           <div>
             <p className="eyebrow mono">If we got something wrong</p>
             <p>
-              <Link href="/report">Report a problem</Link> with any rating or finding. A team member rereads it against
-              the stored document, and if the quote doesn’t support the finding, we withdraw it rather than defend it
-              and work out the rating again.
+              <Link href="/report">Report a problem</Link> with any rating. We reread it against the stored document,
+              and if the quote doesn’t hold up, we withdraw it.
             </p>
           </div>
         </section>

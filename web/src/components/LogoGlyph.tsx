@@ -1,7 +1,8 @@
 // The logo's dotted i, which stands in for the first letter of the wordmark
-// everywhere it is written: the front page and editorial pages (home/chrome),
-// the report, search and history screens (Header), and the extension popup
-// (extension/popup.html, kept in step by hand). Same paths as app/icon.svg.
+// everywhere it is written: every page's masthead and bottom bar (through
+// components/Wordmark.tsx), the link preview cards (lib/og.tsx) and the
+// extension popup (extension/popup.html), the last two kept in step by hand.
+// Same paths as app/icon.svg.
 export default function LogoGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="380 160 270 670" aria-hidden="true" className={className}>

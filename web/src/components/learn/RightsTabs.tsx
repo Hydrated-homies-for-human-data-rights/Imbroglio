@@ -20,21 +20,26 @@ export default function RightsTabs({ tabs }: { tabs: { label: string; panel: Rea
 
   return (
     <div className="rights-tabs">
-      <div role="tablist" aria-label="Where you live" className="tablist" onKeyDown={onKey}>
-        {tabs.map((t, i) => (
-          <button
-            key={t.label}
-            id={`${base}-tab-${i}`}
-            type="button"
-            role="tab"
-            aria-selected={i === current}
-            aria-controls={`${base}-panel-${i}`}
-            tabIndex={i === current ? 0 : -1}
-            onClick={() => setCurrent(i)}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="tab-row">
+        <span id={`${base}-label`} className="tablist-label">
+          Where you live:
+        </span>
+        <div role="tablist" aria-labelledby={`${base}-label`} className="tablist" onKeyDown={onKey}>
+          {tabs.map((t, i) => (
+            <button
+              key={t.label}
+              id={`${base}-tab-${i}`}
+              type="button"
+              role="tab"
+              aria-selected={i === current}
+              aria-controls={`${base}-panel-${i}`}
+              tabIndex={i === current ? 0 : -1}
+              onClick={() => setCurrent(i)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
       {tabs.map((t, i) => (
         <div

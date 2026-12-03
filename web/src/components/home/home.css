@@ -18,6 +18,12 @@
   --pink-ink: #d42669;
   /* focus rings and focused borders: --pink-deep's hue at 3:1 on --paper */
   --focus: #e25f91;
+  /* one soft shape for every box on the page, and the pink's lightest tint
+     for blocks that need a ground, so nothing sits as a hard navy slab */
+  --radius: 14px;
+  --radius-lg: 24px;
+  --blush: #fdedf3;
+  --blush-line: #f6cadb;
   --pin: #c0392b;
   --sev-severe: #b73329;
   --sev-extensive: #b25615;
@@ -96,25 +102,6 @@
   min-height: 72px;
   margin: 0 auto;
   padding: 12px 24px;
-}
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #000;
-  text-decoration: none;
-}
-.wordmark svg {
-  height: 0.74em;
-  width: auto;
-  margin-top: 0.14em;
-}
-.wordmark b {
-  color: #c0392b;
-  font-weight: inherit;
 }
 .masthead nav {
   display: flex;
@@ -219,7 +206,7 @@
   }
   30%,
   58% {
-    opacity: 0.9;
+    opacity: 0.5;
   }
   76%,
   100% {
@@ -251,7 +238,6 @@
   line-height: 1.5;
   color: var(--ink);
   opacity: 0.82;
-  max-width: 46ch;
 }
 .opening-search {
   margin-top: 20px;
@@ -522,7 +508,7 @@
   grid-row: 1 / 40;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius);
   z-index: 0;
 }
 .doc-rail {
@@ -615,7 +601,7 @@
   position: relative;
   width: 236px;
   border: 1px solid var(--pink);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--sheet);
   padding: 10px 14px 9px;
   text-decoration: none;
@@ -826,7 +812,7 @@
 }
 .artifact.doc {
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--sheet);
   padding: 10px 12px;
 }
@@ -883,9 +869,6 @@
     flex-wrap: wrap;
     gap: 6px 16px;
     padding: 10px 16px;
-  }
-  .wordmark {
-    font-size: 24px;
   }
   /* the links wrap under the wordmark instead of being cut */
   .masthead nav {
@@ -1019,5 +1002,577 @@
   .knot-fragment {
     animation: none;
     opacity: 0.9;
+  }
+}
+
+/* ---- the opening screen, one focus: try it ---- */
+.opening .subtitle {
+  margin: 18px 0 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.opening h1 {
+  max-width: 11ch;
+}
+.try-it {
+  margin-top: 44px;
+  width: min(560px, 100%);
+  text-align: left;
+}
+.try-box label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.try-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.try-row input {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 58px;
+  box-sizing: border-box;
+  border: 2px solid var(--pink);
+  border-radius: var(--radius);
+  padding: 0 18px;
+  font: inherit;
+  font-size: 18px;
+  background: var(--sheet);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.try-row input:focus {
+  border-color: var(--focus);
+}
+.try-row input::placeholder {
+  color: var(--faint);
+}
+.try-row button {
+  height: 58px;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0 26px;
+  background: var(--pink);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
+.try-row button:hover {
+  background: var(--pink-deep);
+}
+.try-row button:focus-visible,
+.get-ext-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.try-starters {
+  margin: 14px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.try-starters a {
+  font-size: 14px;
+}
+.try-starters .starter {
+  white-space: nowrap;
+}
+.try-starters .dot {
+  color: var(--muted);
+  white-space: pre;
+}
+/* Text fills the width it has. "pretty" only stops a lone last word; it
+   never pulls lines in short the way "balance" or a tight max-width does. */
+.opening .sub,
+.band h2,
+.band .lede,
+.checks-list p {
+  text-wrap: pretty;
+}
+.try-ext {
+  margin: 28px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.try-ext a {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- what we check: the seven categories, right after the opening ---- */
+.checks {
+  padding-top: 72px;
+}
+.checks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+}
+.checks-head h2 {
+  margin: 0;
+}
+.checks-head a {
+  font-size: 15px;
+  font-weight: 600;
+}
+.checks-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 40px;
+}
+.checks-list li {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.checks-list .n {
+  font-size: 12px;
+  color: var(--muted);
+}
+.checks-list h3 {
+  margin: 6px 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.checks-list p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---- the extension: shown working, not described ---- */
+.get-ext {
+  padding-top: 72px;
+  padding-bottom: 32px;
+}
+.get-ext-inner {
+  display: grid;
+  /* the drawing keeps a fixed size; the words get the rest of the row */
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 40px 56px;
+  align-items: center;
+}
+.get-ext h2 {
+  margin: 0;
+}
+.get-ext-text > p {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.get-ext-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  min-height: 64px;
+  padding: 0 clamp(20px, 4vw, 36px);
+  text-align: center;
+  white-space: nowrap;
+  background: var(--pink);
+  border-radius: var(--radius);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.home .get-ext-button {
+  color: var(--ink);
+}
+.get-ext-button:hover {
+  background: var(--pink-deep);
+}
+.get-ext-text > .get-ext-fine {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* the drawing: a Chrome window on a sign-up page */
+.ext-demo {
+  margin: 0;
+}
+.ext-window {
+  position: relative;
+  min-height: 300px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.ext-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  background: #eef1f4;
+  border-bottom: 1px solid var(--rule);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.ext-lights {
+  display: flex;
+  gap: 6px;
+}
+.ext-lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d3d9e0;
+}
+.ext-url {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  line-height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--sheet);
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ext-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--blush);
+  box-shadow: inset 0 0 0 1.5px var(--pink);
+  color: var(--ink);
+}
+.ext-icon svg {
+  height: 20px;
+  width: auto;
+}
+.ext-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 40%;
+  padding: 30px 0 28px 18px;
+}
+.ext-line {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--rule);
+}
+.ext-line.w40 {
+  width: 40%;
+}
+.ext-line.w60 {
+  width: 60%;
+}
+.ext-line.w80 {
+  width: 80%;
+}
+.ext-field {
+  width: 100%;
+  height: 30px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.ext-field:first-of-type {
+  margin-top: 8px;
+}
+.ext-signup {
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #e8ecf0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--faint);
+}
+/* the thread drops from the icon (its center is 29px in from the right,
+   its bottom 38px down) to the tag; the svg's x=48 sits on that center */
+.ext-string {
+  position: absolute;
+  top: 38px;
+  right: 17px;
+  width: 60px;
+  height: 104px;
+  overflow: visible;
+}
+.ext-string path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ext-tag {
+  position: absolute;
+  top: 142px;
+  right: 16px;
+  width: min(200px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--sheet);
+  border: 1px solid var(--pink);
+  border-radius: var(--radius);
+}
+/* the pin where the thread meets the tag, 47px in from the window's edge */
+.ext-tag::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 26px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pin);
+}
+.ext-tag-domain {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ext-tag-why {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .get-ext-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .opening .subtitle,
+  .try-it {
+    max-width: calc(100% - 2 * var(--gutter) - 8px);
+  }
+  /* Keep all seven within a couple of thumb scrolls on a phone. */
+  .checks {
+    padding-top: 40px;
+  }
+  .checks-list li {
+    padding: 14px 0;
+  }
+  .checks-list h3 {
+    display: inline;
+    margin: 0 0 0 8px;
+    font-size: 17px;
+  }
+  .checks-list p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .get-ext-button {
+    font-size: 19px;
+  }
+  /* narrow the sketch and the tag so the Sign up button stays whole */
+
+}
+
+/* ---- the search line in the masthead (the search page and every site
+   page): beside the links when there is room, else on its own row ---- */
+.masthead .find-box {
+  flex: 1 1 280px;
+  max-width: 420px;
+  border-bottom-color: #000;
+}
+.masthead .find-box input {
+  font-size: 17px;
+}
+.masthead:has(.find-box) nav a {
+  white-space: nowrap;
+}
+@media (max-width: 1120px) {
+  .masthead:has(.find-box) .masthead-inner {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .masthead .find-box {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 560px;
+  }
+}
+
+/* ---- asking for a site and following the request (RequestForm,
+   RequestProgress), on the search page and every site page: the front
+   page's search row, and the steps as knots on a pink thread ---- */
+.home .req-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 680px;
+  margin-top: 14px;
+}
+.home .req-form label {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.home .req-form input {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  border: 2px solid var(--pink);
+  border-radius: var(--radius);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  background: var(--sheet);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.home .req-form input:focus {
+  border-color: var(--focus);
+}
+.home .req-form input::placeholder {
+  color: var(--faint);
+}
+.home .req-form button {
+  height: 52px;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0 24px;
+  background: var(--pink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.home .req-form button:hover {
+  background: var(--pink-deep);
+}
+.home .req-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.home .req-form button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.home .req-note {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.home .req-note a,
+.home .req-box a {
+  text-decoration: underline;
+  text-decoration-color: var(--pink-deep);
+  text-underline-offset: 3px;
+}
+.home .req-box {
+  max-width: 680px;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 18px 22px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.home .req-box.ok {
+  border-color: #b9d8c4;
+  background: #f1f8f3;
+  color: var(--sev-limited);
+}
+.home .req-box.bad {
+  border-color: #e3c4c0;
+  background: #fbf2f1;
+  color: var(--sev-severe);
+}
+.home .req-aside {
+  color: var(--muted);
+}
+.home .req-head {
+  margin: 0;
+  font-weight: 600;
+}
+.home .req-steps {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* the thread the knots sit on */
+.home .req-steps::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--pink);
+}
+.home .req-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--faint);
+}
+.home .req-steps .knot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--pink);
+  background: var(--sheet);
+}
+.home .req-steps li[data-state="done"] {
+  color: var(--ink);
+}
+.home .req-steps li[data-state="done"] .knot {
+  border-color: var(--pink-ink);
+  background: var(--pink-ink);
+}
+.home .req-steps li[data-state="now"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.home .req-steps li[data-state="now"] .knot {
+  border-color: var(--pin);
+  background: var(--pin);
+  animation: req-pulse 1.2s ease-in-out infinite;
+}
+.home .req-line {
+  margin: 12px 0 0;
+  overflow: hidden;
+  font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes req-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .req-steps li[data-state="now"] .knot {
+    animation: none;
   }
 }

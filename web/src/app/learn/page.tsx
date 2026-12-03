@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 import Page from "@/components/home/Page"
@@ -86,23 +85,23 @@ const GPC: { browsers: string; how: string; done?: boolean }[] = [
 const TOOLS: { name: string; does: string; doesnt: string }[] = [
   {
     name: "A data removal service",
-    does: "Finds your records at data brokers and people-search sites and sends the opt-out and deletion requests for you, then keeps sending them as the records come back.",
-    doesnt: "Change what a site you use does with the data you give it. It works on the brokers, not on the policy.",
+    does: "Sends opt-out and deletion requests to data brokers for you, and keeps sending them.",
+    doesnt: "Change what a site you use does with the data you give it.",
   },
   {
     name: "A VPN",
-    does: "Hides your address from the sites you visit and hides which sites you visit from the network you are on, which matters on public Wi-Fi.",
-    doesnt: "Stop a site from selling, sharing or training AI on what you do once you log in. It moves your trust from your internet provider to the VPN company, so choose one with an audited no-logs policy.",
+    does: "Hides your address from sites, and which sites you visit from the network you’re on.",
+    doesnt: "Stop a site from using what you do once you log in. Pick one with an audited no-logs policy.",
   },
   {
     name: "A password manager and two-factor sign-in",
-    does: "Gives every account its own password and a second check, so a breach at one site cannot open your others. Most account takeovers come from reused passwords.",
-    doesnt: "Reduce what a site collects. It limits the damage when a site’s security is as generic as its policy says.",
+    does: "Gives every account its own password and a second check, so one breach can’t open the rest.",
+    doesnt: "Reduce what a site collects.",
   },
   {
     name: "A tracker blocker",
-    does: "Blocks the third-party cookies and scripts that follow you between sites and feed ad profiles. Firefox, Safari and Brave block many by default; a content blocker catches more.",
-    doesnt: "Affect first-party collection, the data a site gathers from your own account. For that, the site’s settings and your legal rights are the lever.",
+    does: "Blocks the cookies and scripts that follow you from site to site.",
+    doesnt: "Stop what a site collects from your own account.",
   },
 ]
 
@@ -217,29 +216,24 @@ const US = (
         </div>
       ))}
     </div>
-    <p>
-      Your rights depend on your state. As of November 2026, 19 states have a comprehensive privacy law in
-      effect:
-    </p>
+    <p>It depends on your state. As of November 2026, 19 have a privacy law in effect:</p>
     <ul className="l-chips" aria-label="States with a privacy law in effect">
       {US_STATES.map((s) => (
         <li key={s}>{s}</li>
       ))}
     </ul>
     <p>
-      Coming: Louisiana and Oklahoma (January 1, 2027), Alabama (May 1, 2027) and Vermont (January 1, 2028).
-      Florida’s law covers only very large companies. Most of these laws only cover companies above a certain size,
-      and a few leave out a right. The IAPP keeps the current list in its{" "}
+      Coming: Louisiana and Oklahoma (Jan 1, 2027), Alabama (May 1, 2027), Vermont (Jan 1, 2028). Most cover only
+      larger companies. The{" "}
       <a href="https://iapp.org/resources/article/us-state-privacy-legislation-tracker/" {...out}>
-        state privacy law tracker
-      </a>
-      .
+        IAPP’s tracker
+      </a>{" "}
+      keeps the current list.
     </p>
     <p>
-      If a company ignores your request or refuses it without a good reason, complain to your state attorney
-      general. In California you can also{" "}
+      Ignored or refused? Complain to your state attorney general, or in California to the{" "}
       <a href="https://privacy.ca.gov/tips/submit-complaint/" {...out}>
-        complain to the California Privacy Protection Agency
+        California Privacy Protection Agency
       </a>
       .
     </p>
@@ -249,8 +243,8 @@ const US = (
 const EU = (
   <>
     <p>
-      The GDPR, and the UK GDPR, let you see, correct and delete your data, take a copy with you, and object to
-      how it is used. A company generally has one month to answer.
+      The GDPR and the UK GDPR let you see, correct, delete and take a copy of your data, and object to how it’s
+      used. A company generally has one month to answer.
     </p>
     <p>
       If it doesn’t help, complain to your country’s{" "}
@@ -269,18 +263,14 @@ const EU = (
 const CANADA = (
   <>
     <p>
-      PIPEDA, the federal law for private businesses, lets you see the personal information a business holds
-      about you and have mistakes corrected. Raise a problem with the business first. If that doesn’t work,
-      complain to the{" "}
+      PIPEDA lets you see what a business holds about you and have mistakes fixed. Ask the business first; if
+      that fails, complain to the{" "}
       <a href="https://www.priv.gc.ca/en/report-a-concern/" {...out}>
         Office of the Privacy Commissioner of Canada
       </a>
       .
     </p>
-    <p>
-      Quebec’s Law 25 gives Quebec residents more rights, enforced by Quebec’s Commission d’accès à
-      l’information. Alberta and British Columbia have their own laws for businesses too.
-    </p>
+    <p>Quebec (Law 25), Alberta and British Columbia add their own rules.</p>
   </>
 )
 
@@ -324,7 +314,7 @@ export default function LearnPage() {
               n="01"
               eyebrow="One setting, every site"
               title="Turn on Global Privacy Control"
-              lede="It tells every site you visit not to sell or share your data. In California, Colorado, Connecticut and several other states, businesses must treat it as an opt-out."
+              lede="One browser setting tells every site not to sell or share your data. In California, Colorado, Connecticut and other states, businesses must honor it."
             >
               <div className="l-card l-gpc">
                 {GPC.map((g) => (
@@ -335,11 +325,11 @@ export default function LearnPage() {
                 ))}
               </div>
               <p className="l-small">
-                To check it worked, visit{" "}
+                Check it worked at{" "}
                 <a href="https://globalprivacycontrol.org" {...out}>
                   globalprivacycontrol.org
                 </a>
-                , which shows whether your browser is sending the signal.
+                .
               </p>
             </Section>
 
@@ -348,7 +338,7 @@ export default function LearnPage() {
               n="02"
               eyebrow="About a finding"
               title="What to do about each one"
-              lede="Every finding on a report links straight to its entry here, opened. The links go only to official or nonprofit sources."
+              lede="Each finding on a report links straight here. Every link goes to an official or nonprofit source."
             >
               <Suspense fallback={<p className="note">Loading…</p>}>
                 <Topics />
@@ -361,15 +351,7 @@ export default function LearnPage() {
               n="03"
               eyebrow="The law"
               title="Rights you may already have"
-              lede={
-                <>
-                  A short email to the address in the privacy policy, naming the right you are using, is enough to
-                  start. Many companies honor deletion requests from everyone, even where no law requires it, so ask
-                  anyway. Where a report says a right is offered only in some places, that is what the document says,
-                  not what the company will do; <Link href="/how-we-score">how we score</Link> explains the
-                  difference.
-                </>
-              }
+              lede="Email the privacy contact in the policy and name the right you’re using. Many companies honor deletion for everyone, so ask anyway."
             >
               <RightsTabs
                 tabs={[
@@ -394,10 +376,7 @@ export default function LearnPage() {
                   </div>
                 ))}
               </div>
-              <p className="l-small">
-                We don’t name products here and no link on this page pays us. If that ever changes, it will say so on
-                this line.
-              </p>
+              <p className="l-small">We don’t name products, and no link on this page pays us.</p>
             </Section>
 
             <Section
@@ -405,16 +384,13 @@ export default function LearnPage() {
               n="05"
               eyebrow="Not disclosed"
               title="When a policy says nothing"
-              lede="A report marks a practice Not disclosed when the documents don’t mention it. That doesn’t mean the company doesn’t do it, only that it hasn’t said. You can ask: write to the privacy contact in the policy, name the practice, and ask a direct question."
+              lede="Not disclosed means the documents don’t mention it, not that the company doesn’t do it. So ask:"
             >
               <p className="quote">
                 Hello. Your privacy policy doesn’t say whether you use my personal data to train AI models. Do you? If
                 you do, how can I opt out? Please answer in writing. Thank you.
               </p>
-              <p className="l-small">
-                Keep a copy of what you send and any reply. If you live somewhere with a right of access, you can also
-                ask for a copy of the data the company holds about you, which often answers the question.
-              </p>
+              <p className="l-small">Keep a copy of what you send and any reply.</p>
             </Section>
           </div>
         </div>

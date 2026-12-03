@@ -1,27 +1,31 @@
 import { ImageResponse } from "next/og"
-import { INK, MUTED, OG_SIZE, OgFrame, TierShape, ogFonts } from "@/lib/og"
+import { INK, MUTED, OG_SIZE, OgFrame, PAPER, PINK, TierShape, ogFonts } from "@/lib/og"
 
 // The default link preview, for the home page and any page without its own:
-// the opening screen's headline and what Imbroglio does.
+// the front page's title and subtitle, and four ratings as knots on the
+// thread.
 
-export const alt = "Imbroglio: know what you agreed to"
+export const alt = "Imbroglio: nobody reads privacy policies. Know what you agreed to."
 export const size = OG_SIZE
 export const contentType = "image/png"
 
 export default async function Image() {
   return new ImageResponse(
     <OgFrame footer="Privacy policies and terms, rated with the exact quotes behind every rating · imbroglio.io">
-      <div style={{ display: "flex", maxWidth: 680, fontSize: 92, fontWeight: 800, letterSpacing: -3.5, lineHeight: 1, color: INK }}>
+      <div style={{ display: "flex", maxWidth: 900, fontSize: 88, fontWeight: 600, letterSpacing: -3, lineHeight: 1, color: INK }}>
+        Nobody reads privacy policies.
+      </div>
+      <div style={{ display: "flex", marginTop: 20, fontSize: 40, fontWeight: 600, letterSpacing: -0.6, color: INK }}>
         Know what you agreed to.
       </div>
-      <div style={{ display: "flex", marginTop: 22, maxWidth: 1072, fontSize: 30, fontWeight: 500, lineHeight: 1.35, color: MUTED }}>
-        Imbroglio reads the privacy policies and terms of the sites you use, and tells you in plain words what they let
-        a company do with your data.
+      <div style={{ display: "flex", marginTop: 12, fontSize: 28, fontWeight: 500, color: MUTED }}>
+        We read them for you, and show the exact sentence behind every rating.
       </div>
-      <div style={{ display: "flex", alignItems: "center", marginTop: 24 }}>
+      <div style={{ display: "flex", position: "relative", alignItems: "center", height: 44, marginTop: 30 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 20, height: 3, background: PINK }} />
         {(["SEVERE", "EXTENSIVE", "MODERATE", "LIMITED"] as const).map((t) => (
-          <div key={t} style={{ display: "flex", marginRight: 18 }}>
-            <TierShape tier={t} size={34} />
+          <div key={t} style={{ display: "flex", padding: "0 12px", marginLeft: t === "SEVERE" ? 48 : 64, background: PAPER }}>
+            <TierShape tier={t} size={36} />
           </div>
         ))}
       </div>

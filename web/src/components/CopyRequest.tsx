@@ -29,9 +29,19 @@ async function toClipboard(text: string): Promise<boolean> {
   }
 }
 
+// two overlapping sheets, the usual sign for copy
+function CopyIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="5.5" y="5.5" width="8" height="8.5" rx="1.5" />
+      <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
+    </svg>
+  )
+}
+
 export default function CopyRequest({
   request,
-  label = "Copy a short request you can send them",
+  label = "Copy a request to send them",
 }: {
   request: string
   label?: string
@@ -52,7 +62,7 @@ export default function CopyRequest({
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#ccd5de] bg-white px-4 text-sm font-medium text-[#344c63] transition hover:border-[#96a7b7] hover:bg-[#f9fafb]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-[#11253a] bg-white px-5 text-[15px] font-semibold text-[#11253a] transition hover:bg-[#fdedf3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#11253a]"
       >
         {state === "copied" ? (
           <>
@@ -60,7 +70,10 @@ export default function CopyRequest({
             Copied
           </>
         ) : (
-          label
+          <>
+            <CopyIcon />
+            {label}
+          </>
         )}
       </button>
       <span role="status" aria-live="polite" className="sr-only">

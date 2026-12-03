@@ -166,6 +166,8 @@ function showMessage(domain, text, button) {
   $("flags-label").hidden = true;
   $("flags").hidden = true;
   $("see-all").hidden = true;
+  $("opt-outs").hidden = true;
+  $("tip").hidden = true;
   const m = $("message");
   m.textContent = text;
   m.hidden = false;
@@ -179,6 +181,12 @@ function showMessage(domain, text, button) {
 
 // A policy change counts as recent for this long (the website's rule too).
 const RECENT_DAYS = 30;
+
+// The flagged categories that have something you can do, worst first: the
+// cards on the "what you can do" screen and the count on its button.
+function actionable(site) {
+  return sortedCategories(site).filter((c) => ACTIONS[c.key] && CONCERNS.has(c.tier));
+}
 
 function renderOverview(site) {
   const sorted = sortedCategories(site);
@@ -244,6 +252,17 @@ function renderOverview(site) {
     }),
   );
   wireShare(site);
+  // The way to the opt-outs, on the first screen so nobody has to find it
+  // two screens deep. Its back arrow then returns here.
+  const n = actionable(site).length;
+  const optOuts = $("opt-outs");
+  optOuts.hidden = n === 0;
+  optOuts.textContent = `What you can opt out of · ${n}`;
+  optOuts.onclick = () => {
+    hideTip();
+    openActions(site, "overview");
+  };
+  showTip(n > 0);
   $("see-all").textContent = `See all ${site.categories.length} categories`;
   $("see-all").hidden = false;
   $("see-all").onclick = () => {
@@ -330,27 +349,40 @@ function ownLink(site, key) {
   return own ? own.url : null;
 }
 
+// Opens the actions screen; its back arrow goes to the screen it came from.
+function openActions(site, from) {
+  renderActions(site);
+  const back = $("actions-back");
+  back.dataset.go = from;
+  back.setAttribute("aria-label", from === "overview" ? "Back to the overview" : "Back to the categories");
+  show("actions");
+}
+
 function renderActions(site) {
   // Only the categories flagged on this site get a card.
-  const cards = sortedCategories(site).filter((c) => ACTIONS[c.key] && CONCERNS.has(c.tier));
+  const cards = actionable(site);
   const list = $("action-cards");
   list.replaceChildren(
     ...cards.map((c) => {
       const a = ACTIONS[c.key];
       const li = el("li", "card");
       const text = el("div", "card-text");
-      const how = el("a", "how", "How, on imbroglio.io");
-      linkTo(how, `${WEBSITE}/learn#${a.check}`);
-      text.append(el("p", `eyebrow t-${tierClass(c.tier)}`, c.name), el("h3", "", a.title), el("p", "why", a.why), how);
+      text.append(el("p", `eyebrow t-${tierClass(c.tier)}`, c.name), el("h3", "", a.title), el("p", "why", a.why));
       li.append(text);
+      // Every card has a button: pink to the site's own page when we found
+      // it, otherwise outlined to the steps on imbroglio.io.
+      const learn = `${WEBSITE}/learn#${a.check}`;
       const url = ownLink(site, c.key);
+      const buttons = el("div", "card-buttons");
+      const go = el("a", url ? "button pink small" : "button secondary small", url ? `${a.verb} ↗` : "How to");
+      linkTo(go, url || learn);
+      buttons.append(go);
       if (url) {
-        const buttons = el("div", "card-buttons");
-        const go = el("a", "button primary small", a.verb);
-        linkTo(go, url);
-        buttons.append(go);
-        li.append(buttons);
+        const how = el("a", "how", "How");
+        linkTo(how, learn);
+        buttons.append(how);
       }
+      li.append(buttons);
       return li;
     }),
   );
@@ -367,7 +399,7 @@ function wireNavigation() {
   for (const b of document.querySelectorAll("[data-go]")) {
     b.addEventListener("click", () => {
       const to = b.dataset.go;
-      if (to === "actions" && state.site) renderActions(state.site);
+      if (to === "actions" && state.site) return openActions(state.site, "breakdown");
       show(to);
     });
   }
@@ -384,6 +416,28 @@ async function wireWarnToggle() {
     box.checked = got[key] !== false;
     box.addEventListener("change", () => chrome.storage.local.set({ [key]: box.checked }));
   }
+}
+
+// A one-time tip on the first screen, the first time a rated site with
+// something to opt out of is shown. "Got it" or the pink button dismisses it
+// for good. Without chrome.storage (the ?mock= preview) it always shows.
+async function showTip(wanted) {
+  const tip = $("tip");
+  if (!wanted) {
+    tip.hidden = true;
+    return;
+  }
+  if (typeof chrome !== "undefined" && chrome.storage) {
+    const got = await chrome.storage.local.get("optOutTipSeen");
+    if (got.optOutTipSeen) return;
+  }
+  tip.hidden = false;
+  $("tip-close").onclick = hideTip;
+}
+
+function hideTip() {
+  $("tip").hidden = true;
+  if (typeof chrome !== "undefined" && chrome.storage) chrome.storage.local.set({ optOutTipSeen: true });
 }
 
 function setFavicon(url) {

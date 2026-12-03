@@ -20,10 +20,21 @@
   font-size: 15px;
   font-weight: 600;
 }
+/* six wants in two even rows of three, none left alone */
 .learn .l-want-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+@media (max-width: 900px) {
+  .learn .l-want-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .learn .l-want-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .learn .l-want {
   display: flex;
@@ -105,15 +116,21 @@
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
+/* short ledes and paragraphs run the width they have (no early wraps) */
+.page:has(.learn) .page-head,
+.page:has(.learn) .page-head .lede {
+  max-width: none;
+  text-wrap: pretty;
+}
 .learn .l-lede {
   margin: 10px 0 18px;
-  max-width: 42em;
+  text-wrap: pretty;
   font-size: 17px;
   line-height: 1.55;
   color: #2b3e52;
 }
 .learn .l-section p {
-  max-width: 46em;
+  text-wrap: pretty;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -230,31 +247,65 @@
 }
 
 /* ---- rights, by region ---- */
+/* Where you live: the chosen region is highlighted the way the site marks
+   a quoted sentence, solid pink behind the words, with a pink rule joining
+   it to its panel. The others are plain text that underlines on hover. */
+.learn .tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--pink);
+}
 .learn .tablist {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  border-bottom: 1px solid var(--rule);
+  gap: 6px 10px;
+}
+.learn .tablist-label {
+  font-size: 14px;
+  color: var(--muted);
 }
 .learn .tablist button {
-  margin-bottom: -1px;
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
   background: none;
   font: inherit;
-  font-size: 15px;
-  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 5px;
   cursor: pointer;
 }
+.learn .tablist button:hover {
+  text-decoration-color: var(--pink-deep);
+}
 .learn .tablist button[aria-selected="true"] {
-  border-bottom-color: var(--ink);
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--pink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: default;
 }
 .learn .tablist button:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+/* a phone: the three regions share one row instead of wrapping */
+@media (max-width: 600px) {
+  .learn .tablist {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .learn .tablist button {
+    padding: 0 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
 }
 .learn .tabpanel {
   padding-top: 18px;
@@ -262,10 +313,19 @@
 .learn .tabpanel > p {
   margin: 14px 0 0;
 }
+/* the five rights in one row, so none is left alone on a second line */
 .learn .l-rights {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
+}
+@media (max-width: 900px) {
+  .learn .l-rights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .learn .l-rights .l-card:last-child {
+    grid-column: 1 / -1;
+  }
 }
 .learn .l-rights .l-card {
   padding: 14px 16px;
@@ -297,6 +357,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
+  /* this section has no lede, so give the heading room above the cards */
+  margin-top: 18px;
 }
 .learn .l-tools .l-card {
   padding: 18px 20px;
