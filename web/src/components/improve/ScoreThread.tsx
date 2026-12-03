@@ -1,9 +1,14 @@
 import type { Tier } from "@/lib/api"
 
-// The score as a thread from 0 to 100: a knot where the site is now, then
-// one pink length per fix, biggest first, up to where all of them would take
-// it. The rating bands sit under the thread so a reader sees when a fix
-// crosses into a better rating. Drawn with plain elements, no script.
+// A score as a thread from 0 to 100, with the rating bands under it so a
+// reader sees when a change crosses into another rating. Two ways to read it:
+//
+//   gain (the business view): a knot where the site is now, then one pink
+//     length per fix, biggest first, up to where all of them would take it.
+//   loss (the report): a knot at 100, where every site starts, then one
+//     length per answer that takes points off, down to the score.
+//
+// Drawn with plain elements, no script.
 
 export type Leg = { to: number; label: string }
 
@@ -19,43 +24,65 @@ export default function ScoreThread({
   tier,
   legs,
   bands,
+  mode = "gain",
+  final,
 }: {
-  now: number
-  tier: Tier
+  now: number // gain: the score today; loss: where it starts (100)
+  tier: Tier // the rating at the emphasized knot (today's score)
   legs: Leg[]
   bands: Record<string, [number, number]>
+  mode?: "gain" | "loss"
+  // loss: the published score, when the rating's range holds it above where
+  // the points alone end (the thread ends at the points, the knot at this)
+  final?: number
 }) {
   const pct = (n: number) => `${Math.min(Math.max(n, 0), 100)}%`
   const order: Tier[] = ["SEVERE", "EXTENSIVE", "MODERATE", "LIMITED"]
-  const summary =
-    `Now ${now} out of 100.` +
-    legs.map((l) => ` ${l.to} after ${l.label}.`).join("")
   const starts = legs.map((_, i) => (i === 0 ? now : legs[i - 1].to))
+  const end = legs.length ? legs[legs.length - 1].to : now
+  const summary =
+    mode === "gain"
+      ? `Now ${now} out of 100.` + legs.map((l) => ` ${l.to} after ${l.label}.`).join("")
+      : `Starts at ${now}.` +
+        legs.map((l, i) => ` Minus ${starts[i] - l.to} for ${l.label}, to ${l.to}.`).join("") +
+        ` Score ${final ?? end} out of 100.`
+  // the knot that carries the rating is today's score in both readings
+  const main = mode === "gain" ? now : final ?? end
+  const plain =
+    mode === "gain"
+      ? legs.map((l) => l.to)
+      : [now, ...legs.slice(0, -1).map((l) => l.to), ...(main !== end ? [end] : [])]
   return (
-    <figure className="sthread" role="img" aria-label={summary}>
+    <figure className={`sthread is-${mode}`} role="img" aria-label={summary}>
       <div className="sthread-track">
         {legs.map((l, i) => {
-          const start = starts[i]
+          const a = Math.min(starts[i], l.to)
+          const b = Math.max(starts[i], l.to)
+          const edge = b >= 92 ? " end" : a <= 8 ? " start" : ""
           return (
             <span
-              key={l.label}
-              className={`sthread-leg${l.to >= 92 ? " end" : ""}`}
-              style={{ left: pct(start), width: `calc(${pct(l.to)} - ${pct(start)})` }}
+              key={i}
+              className={`sthread-leg${edge}`}
+              style={{ left: pct(a), width: `calc(${pct(b)} - ${pct(a)})` }}
             >
               <span className="sthread-leg-label">
-                +{l.to - start} <span>{l.label}</span>
+                {mode === "gain" ? "+" : "−"}
+                {b - a} <span>{l.label}</span>
               </span>
             </span>
           )
         })}
-        {legs.map((l) => (
-          <i key={l.label} className="sthread-knot" style={{ left: pct(l.to) }}>
-            <b>{l.to}</b>
+        {plain.map((n, i) => (
+          <i key={`${n}-${i}`} className={`sthread-knot${n >= 92 ? " end" : ""}`} style={{ left: pct(n) }}>
+            <b>
+              {n}
+              {mode === "loss" && i === 0 && <span> start</span>}
+            </b>
           </i>
         ))}
-        <i className="sthread-knot now tier" data-tier={tier} style={{ left: pct(now) }}>
+        <i className={`sthread-knot now tier${main >= 92 ? " end" : ""}`} data-tier={tier} style={{ left: pct(main) }}>
           <b>
-            {now}
+            {main}
             <span> now</span>
           </b>
         </i>

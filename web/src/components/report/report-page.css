@@ -1087,3 +1087,86 @@
   justify-content: flex-end;
   overflow: visible;
 }
+
+/* ---- the report's drawings: the score thread, the seven at a glance ---- */
+.rep .verdict .sthread {
+  margin-bottom: 18px;
+}
+.rep .sthread-leg.start .sthread-leg-label {
+  left: -9px;
+  right: auto;
+  text-align: left;
+}
+/* points off read as loss: the lengths in the rating's own warning tone */
+.rep .sthread.is-loss .sthread-leg {
+  background: var(--pink);
+}
+.rep .glance-lbl {
+  margin-top: 22px;
+}
+.rep .glance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rep .glance a {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.rep .glance a:hover span {
+  text-decoration: underline;
+  text-decoration-color: var(--pink-deep);
+}
+/* one mark per rating: shape and color, with the category's name beside it */
+.rep .glance-mark {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  font-style: normal;
+}
+.rep .glance-mark[data-tier="SEVERE"] {
+  background: var(--sev-severe);
+  border-radius: 2px;
+}
+.rep .glance-mark[data-tier="EXTENSIVE"] {
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 14px solid var(--sev-extensive);
+}
+.rep .glance-mark[data-tier="MODERATE"] {
+  background: var(--sev-moderate);
+  border-radius: 50%;
+}
+.rep .glance-mark[data-tier="LIMITED"] {
+  border: 2px solid var(--sev-limited);
+  border-radius: 50%;
+}
+.rep .glance-mark[data-tier="NOT_DISCLOSED"] {
+  border: 2px dashed var(--sev-not_disclosed);
+  border-radius: 3px;
+}
+.rep .glance-mark[data-tier="INFO"],
+.rep .glance-mark[data-tier="UNCLEAR"] {
+  border: 2px solid #99a4b2;
+  border-radius: 50%;
+}
+
+
+/* a number at the right end of the thread reads leftward, so it never runs
+   off the page */
+.rep .sthread-knot.end b {
+  left: auto;
+  right: -7px;
+  transform: none;
+}
