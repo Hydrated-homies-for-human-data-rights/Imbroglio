@@ -507,13 +507,22 @@ function Figure({ value, target, label }: { value: number; target?: number; labe
 }
 
 function ClauseRow({ clause }: { clause: (typeof CLAUSES)[number] }) {
-  // Short pieces of the verified quote, with an ellipsis wherever text is
-  // left out: before the first piece, between pieces, and after the last
-  // unless it ends a sentence.
-  const pieces = clause.excerpt
+  // Short pieces of the verified quote, with an ellipsis wherever any of
+  // the line is left out: before the first piece, between pieces, and after
+  // the last. A piece that isn't in the quote, in order, would misquote the
+  // policy, so then the whole quote is shown instead.
+  const start = clause.quoteStart ?? 0
+  const quote = clause.text.slice(start, start + clause.quoteChars)
+  let at = 0
+  const valid = clause.excerpt.length > 0 && clause.excerpt.every((piece) => {
+    const i = quote.indexOf(piece, at)
+    if (i < 0) return false
+    at = i + piece.length
+    return true
+  })
+  const pieces = valid ? clause.excerpt : [quote]
   const lead = !clause.text.startsWith(pieces[0])
-  const last = pieces[pieces.length - 1]
-  const trail = !clause.text.endsWith(last) && !/[.!?]$/.test(last)
+  const trail = !clause.text.endsWith(pieces[pieces.length - 1])
   return (
     <>
       <Reach className="clause">
