@@ -22,9 +22,10 @@ import {
 } from "@/components/home/data"
 import "@/components/home/home.css"
 import { getRecent, getSite, type Tier } from "@/lib/api"
+import { storeUrl } from "@/lib/store"
 
-// The front page: "Know what you agreed to." The opening screen says what
-// Imbroglio is and shows one real finding. One pink line runs from the tangle
+// The front page: "Nobody reads privacy policies." The opening screen says
+// what Imbroglio is and gives one thing to do: try it on a site. One pink line runs from the tangle
 // on the opening screen through a real policy, the verdict it earned, how the
 // verdict was reached, the sites rated most recently, and back to a search
 // box. Scrolling draws the line (components/home/Thread.tsx). Everything on
@@ -53,6 +54,95 @@ const ROUTE: Stop[] = [
   { id: "close-l", side: "center" },
   { id: "close-r", side: "center" },
 ]
+
+// The opening screen's search: one framed box with a label that says what it
+// does, a worded button, and three rated sites to start from.
+const STARTERS = ["duolingo.com", "facebook.com", "prezi.com"]
+
+function TryIt() {
+  return (
+    <div className="try-it">
+      <form action="/search" className="try-box" role="search">
+        <label htmlFor="q">Try it on a site you use</label>
+        <div className="try-row">
+          <input id="q" name="q" placeholder="duolingo.com, spotify.com, your bank…" autoComplete="off" />
+          <button type="submit">Read it for me</button>
+        </div>
+      </form>
+      <p className="try-starters">
+        Or start with one:{" "}
+        {STARTERS.map((d, i) => (
+          // Each link keeps its trailing dot on its own line, so a narrow
+          // screen never starts a line with a dot.
+          <span key={d}>
+            <span className="starter">
+              <Link href={`/site/${d}`} className="mono">
+                {d}
+              </Link>
+              {i < STARTERS.length - 1 && <span className="dot" aria-hidden="true">{"  ·"}</span>}
+            </span>
+            {i < STARTERS.length - 1 && " "}
+          </span>
+        ))}
+      </p>
+      <p className="try-ext">
+        Want it while you browse? <a href="#get-extension">Add Imbroglio to Chrome</a>
+      </p>
+    </div>
+  )
+}
+
+// The extension, shown rather than described: a Chrome toolbar on a sign-up
+// page, and the rating hanging off the Imbroglio icon on the thread, pinned
+// like the tags beside the policy further down. The rating and finding are
+// the real ones for the front page's example (data.ts), not made up.
+function ExtensionDemo() {
+  return (
+    <figure
+      className="ext-demo"
+      role="img"
+      aria-label={`A Chrome window on ${EXCERPT.domain}'s sign-up page. The Imbroglio icon in the toolbar shows ${TIER_WORD[FIRST_THREAD.tier]}: ${FIRST_THREAD.why}.`}
+    >
+      <div className="ext-window" aria-hidden="true">
+        <div className="ext-bar">
+          <span className="ext-lights">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="ext-url mono">{EXCERPT.domain}/signup</span>
+          <span className="ext-icon">
+            <svg viewBox="380 160 270 670">
+              <circle cx="544" cy="260" r="92" fill="#c0392b" />
+              <path
+                fill="currentColor"
+                d="M450 398C478 382 530 378 560 402C588 425 585 465 565 505L492 632C478 658 485 690 510 705C527 715 545 715 560 710L583 795C555 815 525 823 497 822C450 821 410 800 393 760C378 723 385 670 405 630L478 492C492 465 485 448 470 440C460 434 446 432 436 433Z"
+              />
+            </svg>
+          </span>
+        </div>
+        <div className="ext-page">
+          <span className="ext-line w60" />
+          <span className="ext-line w80" />
+          <span className="ext-line w40" />
+          <span className="ext-field" />
+          <span className="ext-field" />
+          <span className="ext-signup">Sign up</span>
+        </div>
+        <svg className="ext-string" viewBox="0 0 60 120" preserveAspectRatio="none">
+          <path d="M48 0 C 52 30, 18 40, 26 70 S 40 104, 30 120" />
+        </svg>
+        <div className="ext-tag">
+          <span className="ext-tag-domain mono">{EXCERPT.domain}</span>
+          <Verdict tier={FIRST_THREAD.tier} big />
+          <span className="ext-tag-why">
+            {FIRST_THREAD.category}: {FIRST_THREAD.why}
+          </span>
+        </div>
+      </div>
+    </figure>
+  )
+}
 
 function Search({ wide = false, label }: { wide?: boolean; label: string }) {
   return (
@@ -147,12 +237,6 @@ async function LiveIndexBody() {
   return <IndexBody index={await liveIndex()} />
 }
 
-// The site's overall score on the opening card, once the live report answers.
-async function HeroScore() {
-  const score = (await liveSite())?.scorecard?.score?.value
-  return score == null ? null : <span className="finding-score mono">{score}/100 overall</span>
-}
-
 type RecentRow = { domain: string; tier: Tier; why: string; score: number | null; when: string }
 
 const STATIC_RECENT: RecentRow[] = RECENT.map((s) => ({ ...s, score: null, when: RECENT_AS_OF }))
@@ -214,36 +298,45 @@ export default function Home() {
       <main id="main">
       <section className="opening" aria-labelledby="h1">
         <Knot />
-        <p className="kicker mono">Imbroglio · privacy policies, read for you</p>
-        <h1 id="h1">Know what you agreed to.</h1>
-        <p className="sub">
-          Imbroglio reads the privacy policies and terms of the sites you use, and tells you in plain words what they let
-          a company do with your data. Every finding quotes the policy.
-        </p>
-        <div className="opening-search">
-          <Search label="Search a site or service" />
-        </div>
-        <Link href={`${reportHref}#${FIRST_THREAD.key}`} className="finding-card">
-          <span className="finding-head">
-            <span>
-              <span className="finding-site">{EXCERPT.domain}</span>
-              <Suspense fallback={null}>
-                <HeroScore />
-              </Suspense>
-              <span className="finding-cat mono">{FIRST_THREAD.category}</span>
-            </span>
-            <Verdict tier={FIRST_THREAD.tier} />
-          </span>
-          <span className="finding-quote serif">“{FIRST_THREAD.quote}”</span>
-          <span className="finding-meta mono">
-            {FIRST_THREAD.why} · privacy policy, line {FIRST_THREAD.line} · verified word for word · full report →
-          </span>
-        </Link>
+        <h1 id="h1">Nobody reads privacy policies.</h1>
+        <p className="subtitle">Know what you agreed to.</p>
+        <p className="sub">We read them for you, and show the exact sentence behind every rating.</p>
+        <TryIt />
       </section>
 
-      {/* The thread leaves the knot, comes down past the finding and runs along this line to the left gutter. */}
+      {/* The thread leaves the knot, comes down past the search and runs along this line to the left gutter. */}
       <section className="band first" aria-hidden="true">
         <div className="first-line" data-thread="first" />
+      </section>
+
+      <section className="band checks" aria-labelledby="checks-h">
+        <div className="checks-head">
+          <h2 id="checks-h">Seven things we check in every policy</h2>
+          <Link href="/how-we-score">How we score them</Link>
+        </div>
+        <ol className="checks-list">
+          {INDEX.map((row, i) => (
+            <li key={row.key}>
+              <span className="n mono">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{row.name}</h3>
+              <p>{CATEGORY_ABOUT[row.key]}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="band get-ext" id="get-extension" aria-labelledby="ext-h">
+        <div className="get-ext-inner">
+          <ExtensionDemo />
+          <div className="get-ext-text">
+            <h2 id="ext-h">Catch it before you click Sign&nbsp;up.</h2>
+            <p>The Chrome extension pins the rating to every site you visit.</p>
+            <a className="get-ext-button" href={storeUrl() ?? "/extension"}>
+              Add to Chrome, free
+            </a>
+            <p className="get-ext-fine">No account. It checks ratings without telling us which site you’re on.</p>
+          </div>
+        </div>
       </section>
 
       <section className="band" aria-labelledby="doc-h">
@@ -280,7 +373,7 @@ export default function Home() {
 
       <section className="band" aria-labelledby="index-h">
         <div className="eyebrow mono">The ratings</div>
-        <h2 id="index-h">Seven categories, one policy</h2>
+        <h2 id="index-h">How {EXCERPT.domain} did on all seven</h2>
         <Suspense fallback={<IndexBody index={STATIC_INDEX} />}>
           <LiveIndexBody />
         </Suspense>
@@ -384,13 +477,16 @@ export default function Home() {
 }
 
 function ClauseRow({ clause }: { clause: (typeof CLAUSES)[number] }) {
-  const quote = clause.text.slice(0, clause.quoteChars)
-  const rest = clause.text.slice(clause.quoteChars)
+  const start = clause.quoteStart ?? 0
+  const before = clause.text.slice(0, start)
+  const quote = clause.text.slice(start, start + clause.quoteChars)
+  const rest = clause.text.slice(start + clause.quoteChars)
   return (
     <>
       <Reach className="clause">
         <span className="num meta mono">{clause.line}</span>
         <p className="serif">
+          {before}
           <span className="tint">{quote}</span>
           {rest}
         </p>

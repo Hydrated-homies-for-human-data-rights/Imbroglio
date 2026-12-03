@@ -38,6 +38,9 @@ export default function TryRules({ rubric, presets, start = 0 }: { rubric: Rubri
 
   return (
     <div className="try">
+      <p className="try-how">
+        <b className="try-mark">Try it:</b> click any answer to change it, and the result updates as you go.
+      </p>
       <div className="try-presets">
         <span className="eyebrow mono">Start from</span>
         {presets.map((p) => (

@@ -6,68 +6,101 @@
   padding-top: 0;
 }
 
-/* ---- the opening: headline left, the stored sentence right ---- */
+/* ---- the opening: the headline, then the sentence it promises, set across
+   the page like an exhibit, with where it came from in the margin ---- */
 .score .hero {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 48px;
-  align-items: end;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+  column-gap: 40px;
   padding: 88px 0 40px;
 }
-.score .sheet {
+.score .hero .eyebrow,
+.score .hero h1 {
+  grid-column: 1 / -1;
+}
+.score .hero h1 {
+  text-wrap: pretty;
+}
+.score .exhibit {
   position: relative;
   z-index: 1;
-  margin: 0;
-  padding: 18px 22px 22px;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  margin: 40px 0 0;
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
 }
-.score .sheet figcaption {
+.score .exhibit-meta {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
-.score .sheet-lines {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 8px 10px;
-  margin-top: 14px;
-  font-size: 16px;
-  line-height: 1.5;
+.score .exhibit-site {
+  color: var(--ink);
+  font-weight: 500;
 }
-.score .sheet-lines .ln {
-  padding-top: 4px;
-  font-size: 11px;
-  color: var(--faint);
-}
-.score .sheet-lines .ln.hot {
+.score .exhibit-line {
+  margin-top: 10px;
   color: var(--pin);
 }
-.score .sheet-lines .blank {
-  height: 9px;
-  margin-top: 8px;
-  background: #edf0f3;
+.score .exhibit-text {
+  margin: 0;
+}
+/* a short piece of the sentence, set large: the page's one quotation */
+.score .exhibit-text p {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+/* the words around the quote step back so the quote is what you read */
+.score .exhibit-text .lead-in {
+  color: var(--faint);
+}
+.score .exhibit-text mark {
+  color: var(--ink);
+}
+.score .hero .lede {
+  grid-column: 2;
+  max-width: 62ch;
+  margin: 28px 0 0;
+  font-size: 19px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .score mark {
   color: inherit;
-  background: rgba(247, 154, 192, 0.38);
-  box-shadow: 0 0 0 2px rgba(247, 154, 192, 0.38);
+  background: rgba(247, 154, 192, 0.6);
+  box-shadow: 0 0 0 2px rgba(247, 154, 192, 0.6);
   border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
-/* where the thread leaves the sheet */
+/* where the thread leaves the sentence: the right end of the rule under it,
+   so it drops past the intro and runs left through every step's pin */
 .score .sheet-anchor {
   position: absolute;
-  left: 36px;
+  right: 0;
   bottom: 0;
 }
 
 /* ---- the five stops, on the rail ---- */
 .score .follow {
   margin: 0;
-  padding-top: 36px;
+  padding-top: 80px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #2b3e52;
+}
+.score .follow .eyebrow {
+  display: block;
+  margin-bottom: 8px;
 }
 .score .body {
   margin-top: 8px;
@@ -84,7 +117,7 @@
 }
 .score .stop {
   position: relative;
-  padding: 40px 0;
+  padding: 28px 0;
 }
 /* the pin, lit once the thread has reached the stop */
 .score .stop::before {
@@ -140,6 +173,8 @@
   max-width: 760px;
   background: var(--sheet);
   border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 .score .ex-record {
   padding: 14px 20px;
@@ -322,7 +357,16 @@
 
 /* ---- try the rules ---- */
 .score .try {
-  margin-top: 24px;
+  margin-top: 28px;
+  padding: 24px clamp(16px, 3vw, 32px) 28px;
+  background: var(--sheet);
+  border: 2px solid var(--pink);
+  border-radius: var(--radius-lg);
+}
+.score .try-how {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .score .try-presets {
   display: flex;
@@ -335,7 +379,8 @@
 }
 .score .try-presets button {
   padding: 7px 12px;
-  border: 1px solid var(--ink);
+  border: 1.5px solid var(--pink);
+  border-radius: 8px;
   background: none;
   font: inherit;
   font-size: 13px;
@@ -344,8 +389,8 @@
 }
 .score .try-presets button:hover,
 .score .try-presets button:focus-visible {
-  background: var(--ink);
-  color: #fff;
+  background: var(--pink);
+  color: var(--ink);
 }
 .score .try-grid {
   display: grid;
@@ -379,31 +424,48 @@
   line-height: 1.45;
 }
 .score .try-opts {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 6px;
   margin-top: 10px;
 }
 .score .try-opts label {
   position: relative;
-  display: inline-flex;
+  /* one full-width row per answer: rating left, wording right, so long
+     answers run the width they have instead of wrapping in a narrow box */
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
   align-items: baseline;
-  gap: 8px;
-  max-width: 380px;
-  padding: 6px 10px;
-  border: 1px solid #d5dce4;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid #e3e8ee;
+  border-radius: 8px;
   background: var(--sheet);
   font-size: 12.5px;
   line-height: 1.35;
+  color: var(--muted);
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+/* answers you haven't picked step back (still readable), the picked one is
+   pink and bold */
+.score .try-opts label:not(:has(input:checked)) .verdict {
+  opacity: 0.65;
 }
 .score .try-opts label:hover {
   border-color: var(--ink);
+  color: var(--ink);
+}
+.score .try-opts label:hover .verdict {
+  opacity: 1;
 }
 .score .try-opts label:has(input:checked) {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
-  background: #fff5f9;
+  border-color: var(--pink-deep);
+  box-shadow: inset 0 0 0 1px var(--pink-deep);
+  background: var(--blush);
+  color: var(--ink);
+  font-weight: 600;
 }
 .score .try-opts label:has(input:focus-visible) {
   outline: 2px solid var(--focus);
@@ -423,8 +485,9 @@
   position: sticky;
   top: 20px;
   padding: 22px 24px;
-  background: var(--sheet);
-  border: 1.5px solid var(--ink);
+  background: var(--blush);
+  border: 1.5px solid var(--blush-line);
+  border-radius: var(--radius);
 }
 .score .try-panel .eyebrow {
   margin: 0;
@@ -719,12 +782,51 @@
 .score .closing .eyebrow {
   margin: 0;
 }
+.score .closing .nots {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #2b3e52;
+}
+.score .closing .nots li {
+  padding-left: 18px;
+  text-indent: -18px;
+}
+.score .closing .nots li::before {
+  content: "✕";
+  display: inline-block;
+  width: 18px;
+  text-indent: 0;
+  color: var(--pin);
+  font-size: 12px;
+}
 
 @media (max-width: 860px) {
+  /* one column: the margin notes sit above the sentence as one mono line */
   .score .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
     padding-top: 48px;
+  }
+  .score .exhibit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 28px;
+    padding: 18px 0 22px;
+  }
+  .score .exhibit-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-top: 0;
+  }
+  .score .exhibit-line {
+    margin-top: 0;
+  }
+  .score .hero .lede {
+    grid-column: 1;
+    font-size: 18px;
   }
   .score .try-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -774,4 +876,142 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
+}
+
+/* ---- the short version: four steps on the thread ---- */
+.score .short {
+  padding-top: 72px;
+}
+.score .short .method-line {
+  margin-top: 44px;
+}
+.score .short .stations {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* the empty .method-line's margin collapses into this list's, so the thread
+   runs along each step's top edge: center the pin there, not 14px above */
+.score .short .station::before {
+  top: -6px;
+}
+.score .station-ex {
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.score .station a {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- each step folded: the claim shows, the example opens ---- */
+.score .step summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+}
+.score .step summary::-webkit-details-marker {
+  display: none;
+}
+.score .step summary .n,
+.score .step summary .say {
+  display: block;
+}
+.score .step summary::after {
+  content: "Show the example";
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--pink-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.score .step[open] summary::after {
+  content: "Hide the example";
+}
+.score .step summary:hover h2 {
+  color: var(--pink-ink);
+}
+.score .step summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+/* the thread only runs along the first row of steps, so once they wrap, the
+   pins on later rows would float off it */
+@media (max-width: 1000px) {
+  .score .short .stations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .score .short .station:nth-child(n + 3)::before {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .score .short .stations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* one column: the thread runs down the margin beside the steps */
+  .score .short .station::before {
+    display: none;
+  }
+  /* leave the sheet from the margin too, so the thread doesn't cut through
+     the full-width heading under it */
+  .score .sheet-anchor {
+    right: auto;
+    left: -20px;
+  }
+  /* rating over wording, so the wording gets the whole row */
+  .score .try-opts label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  /* the result rides along at the top of the screen: keep it short so the
+     questions under it stay readable */
+  .score .try-panel {
+    padding: 10px 14px;
+  }
+  .score .try-panel .eyebrow {
+    display: none;
+  }
+  .score .try-result {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 0;
+  }
+  .score .try-score {
+    font-size: 34px;
+  }
+  .score .try-panel .verdict.big {
+    font-size: 20px;
+  }
+  .score .try-track {
+    height: 8px;
+    margin-top: 10px;
+  }
+  .score .try-why {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+
+/* "Try it" in solid pink wherever the page invites you to use the scorer */
+.score .try-mark {
+  padding: 0 0.18em;
+  border-radius: 6px;
+  background: var(--pink);
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }

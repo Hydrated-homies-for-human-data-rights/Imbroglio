@@ -62,9 +62,8 @@ export default function ReportForm({
     return (
       <div className="received" role="status">
         <p>
-          <strong>Received.</strong> This is report {state.id}. A team member rereads it against the stored
-          document; if the quote doesn’t support the finding, we withdraw it rather than defend it and work out the
-          rating again.
+          <strong>Received.</strong> This is report {state.id}. We’ll reread it against the stored document, and if
+          the quote doesn’t hold up, we withdraw the finding and redo the rating.
         </p>
       </div>
     )

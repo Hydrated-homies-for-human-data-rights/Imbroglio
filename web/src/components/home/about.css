@@ -72,7 +72,7 @@
   font-size: 26px;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  max-width: 30ch;
+  text-wrap: pretty;
 }
 
 /* the team, as stops on the thread rather than a grid */
@@ -107,7 +107,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 720px;
 }
 .about .rules li {
   display: grid;
@@ -158,5 +157,53 @@
   .about .people li {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+}
+
+/* the two kinds of tool that came before, one line each */
+.about .camps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.about .camps li {
+  position: relative;
+  padding-left: 22px;
+}
+.about .camps li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 12px;
+  height: 2px;
+  background: var(--pink-deep);
+}
+.about .camps li + li {
+  margin-top: 0;
+}
+.about .rules + p {
+  margin-top: 18px;
+}
+
+/* short lines run the width they have (no early wraps), and the title
+   doesn't leave one word alone on its last line */
+.about .chapter-body {
+  max-width: none;
+  text-wrap: pretty;
+}
+.about h1 {
+  text-wrap: pretty;
+}
+/* the numbered lists sit flush with the text (the chapter's list indent is
+   for bulleted lists), with a narrower number column on a phone */
+.about .chapter-body .rules {
+  padding: 0;
+}
+@media (max-width: 600px) {
+  .about .rules li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 10px;
   }
 }

@@ -136,10 +136,6 @@ button {
   width: auto;
   margin-top: 0.14em;
 }
-.wordmark b {
-  color: #c0392b;
-  font-weight: inherit;
-}
 .bar-text h2 {
   margin: 0;
   font-size: 14px;
@@ -444,6 +440,9 @@ li.open .row {
   width: 100%;
   margin-top: 12px;
 }
+.button.wide + .button.wide {
+  margin-top: 8px;
+}
 .button.primary {
   background: var(--plum);
   color: #fff;
@@ -458,6 +457,15 @@ li.open .row {
 }
 .button.secondary:hover {
   background: #faf6f8;
+}
+/* the opt-out buttons: the site's own pink, so they stand apart from the
+   plum navigation buttons */
+.button.pink {
+  background: var(--pink);
+  color: var(--plum);
+}
+.button.pink:hover {
+  background: #f283b0;
 }
 .button.small {
   height: 30px;
@@ -608,6 +616,32 @@ li.open .row {
 }
 .card .card-buttons {
   flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.card .card-buttons .how {
+  margin: 0;
+}
+
+/* the one-time tip about opt-outs, at the top of the first screen */
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid #f6cadb;
+  border-radius: 10px;
+  background: #fdedf3;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--plum);
+}
+.tip p {
+  flex: 1;
+  margin: 0;
 }
 .none {
   margin: 0;

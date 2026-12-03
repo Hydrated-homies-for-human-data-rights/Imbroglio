@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { BottomBar, Masthead } from "@/components/home/chrome"
 import SearchBest from "@/components/home/SearchBest"
+import SearchBox from "@/components/home/SearchBox"
 import { search } from "@/lib/api"
 import "@/components/home/home.css"
 import "@/components/home/pages.css"
@@ -32,20 +33,6 @@ function Note({ children }: { children: React.ReactNode }) {
   )
 }
 
-function Box({ q = "" }: { q?: string }) {
-  return (
-    <form action="/search" className="search find-box" role="search">
-      <label className="sr-only" htmlFor="q-find">
-        Search a site or service
-      </label>
-      <input id="q-find" name="q" defaultValue={q} placeholder="Search a site or service" autoComplete="off" />
-      <button type="submit" aria-label="Search">
-        ↵
-      </button>
-    </form>
-  )
-}
-
 async function Results({ searchParams }: { searchParams: Params }) {
   const q = await query(searchParams)
   if (!q) return <Note>Type a service or website above.</Note>
@@ -55,13 +42,13 @@ async function Results({ searchParams }: { searchParams: Params }) {
 }
 
 async function Head({ searchParams }: { searchParams: Params }) {
-  return <Masthead search={<Box q={await query(searchParams)} />} />
+  return <Masthead search={<SearchBox q={await query(searchParams)} />} />
 }
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <div className="home page find">
-      <Suspense fallback={<Masthead search={<Box />} />}>
+      <Suspense fallback={<Masthead search={<SearchBox />} />}>
         <Head searchParams={searchParams} />
       </Suspense>
       <main className="page-main" id="main">

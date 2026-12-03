@@ -2,15 +2,6 @@
    small report card with a length of thread down its edge, the other
    matches as rows, then the request form. Scoped under .find. */
 
-.find .find-box {
-  flex: 1 1 280px;
-  max-width: 420px;
-  border-bottom-color: #000;
-}
-.find .find-box input {
-  font-size: 17px;
-}
-
 .find .page-main {
   padding-top: 56px;
 }
@@ -250,23 +241,6 @@
   color: #2b3e52;
 }
 
-.find .masthead nav a {
-  white-space: nowrap;
-}
-/* with five links there is no room for the box beside them: it takes its
-   own row under the bar's first line */
-@media (max-width: 1120px) {
-  .find .masthead-inner {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-  .find .find-box {
-    order: 3;
-    flex-basis: 100%;
-    max-width: 560px;
-  }
-}
-
 @media (max-width: 880px) {
   .find .page-main {
     padding-top: 36px;
@@ -303,4 +277,17 @@
   text-decoration: underline;
   text-decoration-color: var(--pink-deep);
   text-underline-offset: 3px;
+}
+
+/* a short result (one line, or search unavailable) still puts the pink bar
+   at the bottom of the window */
+.home.find {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.home.find > main {
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }

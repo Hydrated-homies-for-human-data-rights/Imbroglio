@@ -1,5 +1,5 @@
 import Link from "next/link"
-import LogoGlyph from "@/components/LogoGlyph"
+import Wordmark from "@/components/Wordmark"
 import type { Tier } from "@/lib/api"
 import { TIER_WORD } from "./data"
 
@@ -7,14 +7,8 @@ import { TIER_WORD } from "./data"
 // pages (how we score, what you can do, about, report a problem). The report,
 // search and history screens keep the UX team's Header and Footer.
 
-export function Wordmark() {
-  return (
-    <Link href="/" className="wordmark" aria-label="Imbroglio home">
-      <LogoGlyph />
-      mbroglio<b>.</b>
-    </Link>
-  )
-}
+// the one wordmark (components/Wordmark.tsx), also exported from here
+export { Wordmark }
 
 export function Verdict({ tier, big = false, score }: { tier: Tier; big?: boolean; score?: number | null }) {
   return (

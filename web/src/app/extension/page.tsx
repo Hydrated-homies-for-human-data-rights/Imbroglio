@@ -6,6 +6,7 @@ import popup from "@/components/home/extension-popup.png"
 import "@/components/home/home.css"
 import "@/components/home/pages.css"
 import "@/components/home/extension.css"
+import { storeUrl } from "@/lib/store"
 
 export const metadata: Metadata = {
   title: "The extension · Imbroglio",
@@ -16,17 +17,6 @@ export const metadata: Metadata = {
 // until EXTENSION_STORE_URL is set (a chromewebstore.google.com address);
 // until then the button says the link is coming. Set it in Vercel and
 // redeploy: the page is built ahead of time.
-function storeUrl(): string | null {
-  const raw = process.env.EXTENSION_STORE_URL?.trim()
-  if (!raw) return null
-  try {
-    const url = new URL(raw)
-    return url.protocol === "https:" && url.hostname === "chromewebstore.google.com" ? url.toString() : null
-  } catch {
-    return null
-  }
-}
-
 function Install({ href }: { href: string | null }) {
   if (href)
     return (

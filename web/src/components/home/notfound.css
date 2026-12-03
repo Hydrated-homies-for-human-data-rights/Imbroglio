@@ -45,3 +45,18 @@
     justify-self: start;
   }
 }
+
+/* The crash screen (app/error.tsx) shares this page's layout: the big pink
+   button from the front page, as a <button>, and the error's reference. */
+.notfound .err-retry {
+  border: 0;
+  color: var(--ink);
+}
+.notfound .err-retry + .nf-links {
+  margin-top: 22px;
+}
+.notfound .err-ref {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: var(--faint);
+}

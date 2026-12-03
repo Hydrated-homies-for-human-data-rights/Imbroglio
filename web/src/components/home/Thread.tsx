@@ -30,9 +30,29 @@ type Sample = { l: number; x: number; y: number }
 const CORNER = 34 // corner radius, px
 const WAVE_LEN = 230 // px from crest to crest along a run
 const WAVE_AMP = 2.2 // px the run strays from straight
-const STEP = 4 // px between samples of the drawn path
+const DENSE = 6 // px between points of the polyline the scroll reads
 
 const f = (v: number) => v.toFixed(1)
+
+// Points along a Bézier (2 control points for a line, 3 for a quadratic, 4
+// for a cubic), about DENSE apart, appended to `out` (its start is already
+// there). The scroll reads the thread from these instead of asking the
+// browser: getPointAtLength walks the path from its start on every call, and
+// the 8,000 calls a long page needed held the research page for seconds.
+function bezier(out: Pt[], c: Pt[]) {
+  let len = 0
+  for (let i = 1; i < c.length; i++) len += Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y)
+  const n = Math.max(1, Math.ceil(len / DENSE))
+  for (let k = 1; k <= n; k++) {
+    const t = k / n
+    let q = c
+    while (q.length > 1) {
+      const prev = q
+      q = prev.slice(1).map((p, i) => ({ x: prev[i].x + (p.x - prev[i].x) * t, y: prev[i].y + (p.y - prev[i].y) * t }))
+    }
+    out.push(q[0])
+  }
+}
 
 // radius of the rounded corner at pts[k]: never more than half a neighbour
 const radius = (pts: Pt[], k: number) => {
@@ -42,24 +62,28 @@ const radius = (pts: Pt[], k: number) => {
 }
 
 // cubic Béziers through every point (Catmull-Rom)
-const through = (q: Pt[]): string => {
+const through = (q: Pt[], dense: Pt[]): string => {
   let d = ""
   for (let j = 0; j < q.length - 1; j++) {
     const p0 = q[j - 1] ?? q[j]
     const p1 = q[j]
     const p2 = q[j + 1]
     const p3 = q[j + 2] ?? p2
-    d += `C${f(p1.x + (p2.x - p0.x) / 6)} ${f(p1.y + (p2.y - p0.y) / 6)} ${f(p2.x - (p3.x - p1.x) / 6)} ${f(
-      p2.y - (p3.y - p1.y) / 6,
-    )} ${f(p2.x)} ${f(p2.y)}`
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 }
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 }
+    d += `C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`
+    bezier(dense, [p1, c1, c2, p2])
   }
   return d
 }
 
-// The polyline with right-angle corners, as a thread.
-function threadPath(pts: Pt[]): string {
-  if (pts.length < 2) return ""
+// The polyline with right-angle corners, as a thread: the SVG path, and the
+// same curve as a dense polyline.
+function threadPath(pts: Pt[]): { d: string; dense: Pt[] } {
+  if (pts.length < 2) return { d: "", dense: [] }
   let d = `M${f(pts[0].x)} ${f(pts[0].y)}`
+  const dense: Pt[] = [pts[0]]
+  let cur = pts[0]
   let phase = 0
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1]
@@ -73,7 +97,10 @@ function threadPath(pts: Pt[]): string {
     const s = { x: a.x + ux * rIn, y: a.y + uy * rIn }
     const e = { x: b.x - ux * rOut, y: b.y - uy * rOut }
     // round the corner we are leaving
-    if (rIn) d += `Q${f(a.x)} ${f(a.y)} ${f(s.x)} ${f(s.y)}`
+    if (rIn) {
+      d += `Q${f(a.x)} ${f(a.y)} ${f(s.x)} ${f(s.y)}`
+      bezier(dense, [cur, a, s])
+    }
     // the run, with a sideways sway that dies out at both ends
     const run = L - rIn - rOut
     const n = Math.floor(run / (WAVE_LEN / 2))
@@ -86,9 +113,14 @@ function threadPath(pts: Pt[]): string {
     }
     chain.push(e)
     phase += (run / WAVE_LEN) * Math.PI * 2
-    d += n ? through(chain) : `L${f(e.x)} ${f(e.y)}`
+    if (n) d += through(chain, dense)
+    else {
+      d += `L${f(e.x)} ${f(e.y)}`
+      bezier(dense, [s, e])
+    }
+    cur = e
   }
-  return d
+  return { d, dense }
 }
 
 const smooth = (v: number) => v * v * (3 - 2 * v)
@@ -118,6 +150,8 @@ export default function Thread({
 
     let samples: Sample[] = []
     let total = 0
+    let lastD = ""
+    let lastBox = ""
     let raf = 0
     const t0 = performance.now() + delay
 
@@ -200,16 +234,24 @@ export default function Thread({
         if (prev && Math.abs(prev.x - p.x) > 0.5 && Math.abs(prev.y - p.y) > 0.5) pts.push({ x: prev.x, y: p.y })
         pts.push(p)
       }
-      svg.setAttribute("viewBox", `0 0 ${rr.width} ${rr.height}`)
-      path.setAttribute("d", threadPath(pts))
+      const { d, dense } = threadPath(pts)
+      const box = `0 0 ${rr.width} ${rr.height}`
+      // fonts loading and the resize observer both ask again; nothing moved
+      if (d === lastD && box === lastBox) return update()
+      lastD = d
+      lastBox = box
+      svg.setAttribute("viewBox", box)
+      path.setAttribute("d", d)
       total = path.getTotalLength()
-      samples = []
-      for (let l = 0; l < total; l += STEP) {
-        const p = path.getPointAtLength(l)
-        samples.push({ l, x: p.x, y: p.y })
-      }
-      const end = path.getPointAtLength(total)
-      samples.push({ l: total, x: end.x, y: end.y })
+      // lengths along the polyline, scaled to the browser's own measure of
+      // the path so the dash offsets line up with what it draws
+      let run = 0
+      samples = dense.map((p, i) => {
+        if (i) run += Math.hypot(p.x - dense[i - 1].x, p.y - dense[i - 1].y)
+        return { l: run, x: p.x, y: p.y }
+      })
+      const scale = run > 0 ? total / run : 0
+      for (const s of samples) s.l *= scale
       // lay the thread out without the easing the scroll uses
       path.style.transition = "none"
       tip.style.transition = "none"
