@@ -302,9 +302,15 @@ in `CLIENT_IP_HEADER` and visitor addresses sent with `WEB_CLIENT_KEY`.
 
 ## License
 
-Code is licensed under the [Apache License 2.0](LICENSE).
+Copyright © 2026 Gage Gunn, Samantha Holton, Alex Kimoni, Jaiden Searle.
+All rights reserved. You may read the code here, but not copy, modify or
+redistribute it without our written permission. See [LICENSE](LICENSE).
 
-Data derived from the ToS;DR API is licensed separately under CC BY-SA 3.0,
-per its source, and is attributed where it is displayed or redistributed.
+Versions published before this change were released under the Apache License
+2.0, and copies of those versions stay under it.
+
+The fonts are under the SIL Open Font License 1.1. Data derived from the
+ToS;DR API is licensed separately under CC BY-SA 3.0, per its source, and is
+attributed where it is displayed or redistributed.
 OPP-115 is used for research and teaching with citation (Wilson et al.,
 ACL 2016) and is not redistributed in this repository.
