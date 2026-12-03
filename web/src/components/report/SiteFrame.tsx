@@ -10,7 +10,7 @@ import "./report-page.css"
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="home site-frame">
-      <Masthead search={<SearchBox />} />
+      <Masthead section="/sites" search={<SearchBox />} />
       {children}
       <BottomBar />
     </div>

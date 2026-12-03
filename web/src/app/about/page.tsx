@@ -67,7 +67,7 @@ async function SiteCount() {
 export default function AboutPage() {
   return (
     <div className="home page about">
-      <Thread route={ROUTE} drive="time" />
+      <Thread route={ROUTE} />
       <Masthead current="/about" />
       <main className="page-main" id="main">
         <section className="hero" aria-labelledby="about-h1">
