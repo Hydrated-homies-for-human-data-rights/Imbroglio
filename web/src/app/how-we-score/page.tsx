@@ -8,6 +8,7 @@ import { Reach } from "@/components/home/reach"
 import Thread, { type Stop } from "@/components/home/Thread"
 import OpenFromHash from "@/components/score/OpenFromHash"
 import TryRules, { type Preset } from "@/components/score/TryRules"
+import ScaleDrawing from "@/components/score/ScaleDrawing"
 import { getRubric, getSite, type RubricInfo } from "@/lib/api"
 import { signed } from "@/lib/format"
 import { answersOf } from "@/lib/tryRules"
@@ -506,6 +507,9 @@ export default function HowWeScore() {
             A site starts at 100 and loses 65 points for each severe concern, 42 for each high one and 12 for each
             medium one.
           </p>
+          <Suspense fallback={null}>
+            <ScaleDrawing />
+          </Suspense>
           <Suspense fallback={<RulesFallback />}>
             <Rules />
           </Suspense>

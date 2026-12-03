@@ -101,8 +101,13 @@ function Row({ hit }: { hit: SearchHit }) {
       <Link href={`/site/${encodeURIComponent(hit.domain)}`}>
         <span className="d">{hit.domain}</span>
         <span className="said">{hit.reason ?? plainVerdict(hit)}</span>
-        <span className="v">
+        <span className="v" data-tier={hit.headline ?? undefined}>
           {hit.headline ? <Verdict tier={hit.headline} score={hit.score} /> : <span className="mono">not rated</span>}
+          {hit.score != null && (
+            <span className="rowbar" aria-hidden="true">
+              <i style={{ width: `${hit.score}%` }} />
+            </span>
+          )}
         </span>
       </Link>
     </li>

@@ -1015,3 +1015,137 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* the scale as a picture: how far one concern of each size takes a site from
+   100, over the four rating ranges */
+.score .scale-draw {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  column-gap: 28px;
+  margin: 34px 0 40px;
+}
+.score .scale-draw ul {
+  display: contents;
+  list-style: none;
+}
+.score .scale-draw li {
+  display: contents;
+}
+.score .scale-what {
+  align-self: center;
+  padding-top: 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.score .scale-line {
+  position: relative;
+  height: 2px;
+  margin: 30px 0 34px;
+  background: var(--rule);
+}
+.score .scale-leg {
+  position: absolute;
+  top: -1px;
+  height: 4px;
+  background: var(--pink);
+}
+.score .scale-leg em {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  text-align: center;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pink-ink);
+  font-variant-numeric: tabular-nums;
+}
+.score .scale-knot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: currentColor;
+  font-style: normal;
+}
+.score .scale-knot.start {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--paper, #fff);
+  border: 2px solid var(--pink-deep);
+}
+.score .scale-knot b {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.score .scale-knot b span {
+  font-weight: 400;
+}
+.score .scale-bands {
+  grid-column: 2;
+  position: relative;
+  height: 40px;
+  margin-top: 6px;
+}
+.score .scale-bands span {
+  position: absolute;
+  top: 0;
+  padding-top: 7px;
+  border-top: 3px solid currentColor;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.score .scale-bands span + span {
+  margin-left: 2px;
+}
+.score .scale-bands small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.score .scale-draw .tier[data-tier="SEVERE"] { color: var(--sev-severe); }
+.score .scale-draw .tier[data-tier="EXTENSIVE"] { color: var(--sev-extensive); }
+.score .scale-draw .tier[data-tier="MODERATE"] { color: var(--sev-moderate); }
+.score .scale-draw .tier[data-tier="LIMITED"] { color: var(--sev-limited); }
+@media (max-width: 600px) {
+  .score .scale-draw {
+    grid-template-columns: 1fr;
+    margin: 26px 0 32px;
+  }
+  .score .scale-what {
+    padding-top: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .score .scale-line {
+    margin: 26px 8px 40px 0;
+  }
+  .score .scale-bands {
+    grid-column: 1;
+    margin-right: 8px;
+  }
+  .score .scale-bands span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .score .scale-bands small {
+    font-size: 10px;
+  }
+}
