@@ -5,8 +5,10 @@ text, paste as written.
 
 ---
 
-Imbroglio 1.1 fixes the policy change alert and sends less when you browse subdomains.
+Imbroglio 1.1 makes opt-outs easier to find, fixes the policy change alert and sends less when you browse subdomains.
 
+• What you can opt out of is now a pink button on the first screen, with a one-time tip pointing to it. Every opt-out has a button: to the site's own setting when we found it, otherwise to the steps on imbroglio.io.
+• The wordmark matches the website.
 • Policy change alerts now work for every rated site you visit. Before, a site with no change on record when you first visited it never alerted you, even after its policy changed.
 • Fewer lookups on subdomains. A subdomain is looked up as itself, and only if it has no rating of its own does the extension ask about its main domain. That is two three-character prefixes at most, down from three.
 • An unrated subdomain no longer hides the main site's rating.
