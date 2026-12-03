@@ -4,8 +4,16 @@ import { useId, useState } from "react"
 
 // Rights by region on /learn, one tab per region. Every panel is rendered
 // on the server; this only picks which one shows. Arrow keys move between
-// tabs, as the ARIA tabs pattern expects.
-export default function RightsTabs({ tabs }: { tabs: { label: string; panel: React.ReactNode }[] }) {
+// tabs, as the ARIA tabs pattern expects. `head` (the rights grid) sits
+// above the tabs; the wrapper's data-current lets CSS mark the chosen
+// region's column in it.
+export default function RightsTabs({
+  tabs,
+  head,
+}: {
+  tabs: { label: string; panel: React.ReactNode }[]
+  head?: React.ReactNode
+}) {
   const [current, setCurrent] = useState(0)
   const base = useId()
 
@@ -19,7 +27,8 @@ export default function RightsTabs({ tabs }: { tabs: { label: string; panel: Rea
   }
 
   return (
-    <div className="rights-tabs">
+    <div className="rights-tabs" data-current={current}>
+      {head}
       <div className="tab-row">
         <span id={`${base}-label`} className="tablist-label">
           Where you live:

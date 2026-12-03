@@ -111,13 +111,82 @@ const US_STATES = [
   "Virginia",
 ]
 
-const CORE_RIGHTS: [string, string][] = [
-  ["Access", "Find out what a company holds about you, and get a copy."],
-  ["Deletion", "Have the company delete it."],
-  ["Correction", "Have mistakes fixed."],
-  ["Opt out", "Of the sale of your data and of targeted ads."],
-  ["Appeal", "Ask them to reconsider if they turn you down."],
+// The same rights side by side, one column per place. `col` is the tab the
+// column belongs to (0 United States, 1 EU and UK, 2 Canada), so the chosen
+// tab's columns are marked. As of November 2026; the panels below give the
+// detail and the sources.
+type Mark = "yes" | "part" | "no"
+type Cell = Mark | [Mark, string] | string // a string alone is plain text
+const PLACES: { name: string; col: number }[] = [
+  { name: "US states with a law (19)", col: 0 },
+  { name: "Other US states", col: 0 },
+  { name: "EU and UK", col: 1 },
+  { name: "Canada", col: 2 },
 ]
+const GRID: { right: string; cells: Cell[] }[] = [
+  { right: "See and get a copy of your data", cells: ["yes", "no", "yes", "yes"] },
+  {
+    right: "Have it deleted",
+    cells: ["yes", "no", "yes", ["part", "Withdraw consent; Quebec goes further"]],
+  },
+  { right: "Have mistakes fixed", cells: [["part", "Not Iowa or Utah"], "no", "yes", "yes"] },
+  {
+    right: "Stop the sale of it and targeted ads",
+    cells: ["yes", "no", "yes", ["part", "Withdraw consent"]],
+  },
+  { right: "Take it to another service", cells: ["yes", "no", "yes", ["part", "Quebec only"]] },
+  { right: "Time they have to answer", cells: ["45 days", "None set", "One month", "30 days"] },
+]
+const MARK_WORD: Record<Mark, string> = { yes: "Yes", part: "Partly", no: "No" }
+
+function RightsGrid() {
+  return (
+    <div className="rgrid-wrap">
+      <table className="rgrid">
+        <caption className="sr-only">Your rights, by where you live</caption>
+        <thead>
+          <tr>
+            <td />
+            {PLACES.map((p) => (
+              <th key={p.name} scope="col" data-col={p.col}>
+                {p.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {GRID.map((row) => (
+            <tr key={row.right}>
+              <th scope="row">{row.right}</th>
+              {row.cells.map((c, i) => {
+                const col = PLACES[i].col
+                if (typeof c === "string" && !(c in MARK_WORD)) {
+                  return (
+                    <td key={i} data-col={col} className="rgrid-text">
+                      {c}
+                    </td>
+                  )
+                }
+                const [mark, note] = Array.isArray(c) ? c : [c as Mark, undefined]
+                return (
+                  <td key={i} data-col={col}>
+                    <i className="rgrid-mark" data-mark={mark} aria-hidden="true" />
+                    <span className={note ? "rgrid-word" : "sr-only"}>{MARK_WORD[mark]}</span>
+                    {note && <small>{note}</small>}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="l-small">
+        Other US states have no general privacy law, though some rules apply everywhere, such as for credit reports
+        and children’s data.
+      </p>
+    </div>
+  )
+}
 
 const out = { target: "_blank", rel: "noopener noreferrer" } as const
 
@@ -208,14 +277,6 @@ async function Topics() {
 
 const US = (
   <>
-    <div className="l-rights">
-      {CORE_RIGHTS.map(([name, what]) => (
-        <div key={name} className="l-card">
-          <strong>{name}</strong>
-          <p>{what}</p>
-        </div>
-      ))}
-    </div>
     <p>It depends on your state. As of November 2026, 19 have a privacy law in effect:</p>
     <ul className="l-chips" aria-label="States with a privacy law in effect">
       {US_STATES.map((s) => (
@@ -231,7 +292,8 @@ const US = (
       keeps the current list.
     </p>
     <p>
-      Ignored or refused? Complain to your state attorney general, or in California to the{" "}
+      Turned down? Most of these laws let you ask the company to reconsider first. Still ignored or refused?
+      Complain to your state attorney general, or in California to the{" "}
       <a href="https://privacy.ca.gov/tips/submit-complaint/" {...out}>
         California Privacy Protection Agency
       </a>
@@ -354,6 +416,7 @@ export default function LearnPage() {
               lede="Email the privacy contact in the policy and name the right you’re using. Many companies honor deletion for everyone, so ask anyway."
             >
               <RightsTabs
+                head={<RightsGrid />}
                 tabs={[
                   { label: "United States", panel: US },
                   { label: "EU and UK", panel: EU },
