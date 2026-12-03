@@ -257,6 +257,7 @@ export default function Report({ site }: { site: Site }) {
       <nav className="rep-more" aria-label="More about this report">
         <Link href={`/site/${encodeURIComponent(site.domain)}/history`}>How these documents changed →</Link>
         <Link href="/how-we-score">How we score →</Link>
+        <Link href={`/site/${encodeURIComponent(site.domain)}/improve`}>Run this site? See what costs it points →</Link>
       </nav>
     </main>
   )
