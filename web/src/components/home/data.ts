@@ -30,6 +30,10 @@ export type Clause = {
   text: string
   quoteStart?: number
   quoteChars: number
+  // What the front page shows: short pieces of the verified quote, each an
+  // exact substring of it, joined with an ellipsis. The full text stays in
+  // `text` and in the report.
+  excerpt: string[]
   key: string
   category: string
   tier: Tier
@@ -44,6 +48,7 @@ export const CLAUSES: Clause[] = [
     text:
       "We may collect biometric identifiers and biometric information as defined under US laws, such as faceprints and voiceprints, from your user content. Where required by law, we will seek any required permissions from you prior to any such collection.",
     quoteChars: 148,
+    excerpt: ["We may collect biometric identifiers", "such as faceprints and voiceprints, from your user content."],
     key: "collection",
     category: "Data collection",
     tier: "INFO",
@@ -55,6 +60,7 @@ export const CLAUSES: Clause[] = [
       "To review, support, improve, and develop the Services, and train, test, and improve technology, such as machine learning models and algorithms, including by analyzing how people are using the Services; conducting research; soliciting feedback; monitoring your activity and usage across the devices you use to access the Services; and scanning, analyzing, and reviewing user content, messages, AI interactions, and associated metadata.",
     quoteStart: 59,
     quoteChars: 375,
+    excerpt: ["train, test, and improve technology, such as machine learning models", "reviewing user content, messages, AI interactions"],
     key: "ai_training",
     category: "AI and model training",
     tier: "EXTENSIVE",
@@ -65,6 +71,7 @@ export const CLAUSES: Clause[] = [
     text:
       "Advertising, marketing, and analytics partners, who may receive certain Information You Provide, Automatically Collected Information, and Information From Other Sources for the purpose of providing their services.",
     quoteChars: 213,
+    excerpt: ["Advertising, marketing, and analytics partners, who may receive certain Information You Provide"],
     key: "selling_sharing",
     category: "Data selling and sharing",
     tier: "MODERATE",
@@ -75,6 +82,7 @@ export const CLAUSES: Clause[] = [
     text:
       "We may share Information We Collect to comply with the law, including to respond to subpoenas, court orders, legal process, law enforcement requests, legal claims, or government inquiries. We may also disclose Information We Collect to enforce any terms applicable to the Services, and to protect and defend our rights, interests, safety, and security, and those of our affiliates, users, or the public.",
     quoteChars: 188,
+    excerpt: ["We may share Information We Collect to comply with the law", "subpoenas, court orders, legal process"],
     key: "government",
     category: "Government requests",
     tier: "LIMITED",
