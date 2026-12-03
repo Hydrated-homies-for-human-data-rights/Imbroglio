@@ -433,14 +433,17 @@ export default function Home() {
         <div className="eyebrow mono" id="fig-h">
           Figures
         </div>
-        <p>
-          Across {FIGURES.sites} sites rated under rubric {FIGURES.rubric}, the AI cited{" "}
-          {FIGURES.quotes.toLocaleString("en-US")} quotes.{" "}
-          {FIGURES.found} percent were really in the policy, word for word, above our 95 percent target, and{" "}
-          {FIGURES.onTopic} percent were also clearly about the question they answered. Only those are shown. When we
-          analyzed 50 policies three times each, the answers matched every time {FIGURES.consistency} percent of the
-          time, just short of our 90 percent target. Both numbers are published with how we measured them.
-        </p>
+        <h2 className="fig-head">How often the quotes hold up</h2>
+        <ul className="fig-row">
+          <li>
+            <b>{FIGURES.quotes.toLocaleString("en-US")}</b>
+            <span className="fig-bar is-blank" aria-hidden="true" />
+            <span>quotes the AI cited, across {FIGURES.sites} sites</span>
+          </li>
+          <Figure value={Number(FIGURES.found)} target={95} label="really in the policy, word for word" />
+          <Figure value={Number(FIGURES.onTopic)} label="also clearly on topic. Only these are shown" />
+          <Figure value={Number(FIGURES.consistency)} target={90} label="the same answers on three separate reads of 50 policies" />
+        </ul>
         <p className="meta mono" style={{ fontSize: 11, marginTop: 12 }}>
           measured on rubric {FIGURES.rubric} · quotes {FIGURES.measured} · consistency {FIGURES.consistencyMeasured} ·{" "}
           <Link href="/how-we-score">how we score</Link>
@@ -476,19 +479,54 @@ export default function Home() {
   )
 }
 
+// One measured percentage: the number large, a bar filled to it, and a tick
+// at the target when there is one, so a reader sees at a glance whether it
+// was met.
+function Figure({ value, target, label }: { value: number; target?: number; label: string }) {
+  const met = target === undefined || value >= target
+  return (
+    <li>
+      <b>
+        {value}
+        <small>%</small>
+      </b>
+      <span className="fig-bar" aria-hidden="true">
+        <i style={{ width: `${value}%` }} />
+        {target !== undefined && <em style={{ left: `${target}%` }} />}
+      </span>
+      <span>
+        {label}
+        {target !== undefined && (
+          <span className={met ? "fig-met" : "fig-short"}>
+            target {target}%, {met ? "met" : "just short"}
+          </span>
+        )}
+      </span>
+    </li>
+  )
+}
+
 function ClauseRow({ clause }: { clause: (typeof CLAUSES)[number] }) {
-  const start = clause.quoteStart ?? 0
-  const before = clause.text.slice(0, start)
-  const quote = clause.text.slice(start, start + clause.quoteChars)
-  const rest = clause.text.slice(start + clause.quoteChars)
+  // Short pieces of the verified quote, with an ellipsis wherever text is
+  // left out: before the first piece, between pieces, and after the last
+  // unless it ends a sentence.
+  const pieces = clause.excerpt
+  const lead = !clause.text.startsWith(pieces[0])
+  const last = pieces[pieces.length - 1]
+  const trail = !clause.text.endsWith(last) && !/[.!?]$/.test(last)
   return (
     <>
       <Reach className="clause">
         <span className="num meta mono">{clause.line}</span>
         <p className="serif">
-          {before}
-          <span className="tint">{quote}</span>
-          {rest}
+          {lead && <span className="gap">… </span>}
+          {pieces.map((piece, i) => (
+            <span key={piece}>
+              {i > 0 && <span className="gap"> … </span>}
+              <span className="tint">{piece}</span>
+            </span>
+          ))}
+          {trail && <span className="gap"> …</span>}
         </p>
         <span className="tie" aria-hidden="true" />
       </Reach>

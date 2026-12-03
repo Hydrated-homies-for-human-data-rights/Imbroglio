@@ -556,9 +556,13 @@
 }
 .clause p {
   margin: 0;
-  font-size: 17.5px;
-  line-height: 29px;
+  font-size: 21px;
+  line-height: 34px;
   max-width: 62ch;
+}
+.clause .gap {
+  color: var(--faint);
+  font-style: normal;
 }
 .clause .tint {
   background: rgba(247, 154, 192, 0);
@@ -845,12 +849,84 @@
   color: #2e8155;
 }
 
-/* ---- figures as running text ---- */
-.figures p {
-  margin: 14px 0 0;
-  max-width: 64ch;
-  font-size: 20px;
-  line-height: 1.6;
+/* ---- figures: each number large over a bar to its target ---- */
+.figures .fig-head {
+  margin-top: 10px;
+}
+.fig-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 40px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.fig-row li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 0 4px;
+}
+.fig-row b {
+  font-size: clamp(44px, 5vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.fig-row b small {
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.fig-row li > span:last-child {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #2b3e52;
+}
+.fig-bar {
+  position: relative;
+  height: 6px;
+  background: var(--rule);
+}
+.fig-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--pink);
+}
+/* the target: a tick across the bar */
+.fig-bar em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.fig-bar.is-blank {
+  background: none;
+}
+.fig-met,
+.fig-short {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.fig-met {
+  color: var(--sev-limited);
+  font-weight: 600;
+}
+.fig-short {
+  color: var(--sev-extensive);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .fig-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
 }
 
 /* ---- close ---- */
