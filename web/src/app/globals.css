@@ -17,6 +17,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* room for the scrollbar on every page, short or long, so the header and
+     the wordmark don't shift sideways from one page to the next */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -37,6 +40,31 @@ a {
 
 button {
   cursor: pointer;
+}
+
+/* The wordmark (components/Wordmark.tsx), the same on every page: its own
+   face, size and spacing, whatever the page's body font. */
+.wordmark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--font-instrument), "Instrument Sans", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #000;
+  text-decoration: none;
+}
+.wordmark svg {
+  height: 0.74em;
+  width: auto;
+  margin-top: 0.14em;
+}
+@media (max-width: 767px) {
+  .wordmark {
+    font-size: 24px;
+  }
 }
 
 ::selection {

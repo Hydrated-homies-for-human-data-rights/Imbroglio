@@ -44,12 +44,17 @@ const RULES: [string, string][] = [
   ["No quote, no finding.", "Every quote is checked in code against the stored text before it can count."],
   ["The model extracts and the code scores.", "No model ever gives a rating."],
   ["Not disclosed is its own answer.", "Silence is reported, never read as good or bad."],
-  [
-    "The overall rating counts concerns across every document,",
-    "never an average: one high concern makes a site Extensive, and two, or any severe one, make it Severe.",
-  ],
+  ["Never an average.", "One high concern makes a site Extensive; two, or one severe, make it Severe."],
   ["Everything is versioned:", "the rubric, the scorer and the document a rating was made from."],
   ["No accounts.", "Nothing on this site asks who you are."],
+]
+
+// How a policy becomes a rating, one line a step (the detail is on /how-we-score).
+const BUILT = [
+  "We fetch a site’s privacy policy and terms, and keep every version.",
+  "A model answers the same questions for each, and must quote the document.",
+  "Our code throws out any quote it can’t find word for word.",
+  "Published rules turn what’s left into a rating. No model decides one.",
 ]
 
 // How many sites are rated today, from the same list the every-site page
@@ -68,10 +73,10 @@ export default function AboutPage() {
         <section className="hero" aria-labelledby="about-h1">
           <div className="page-head">
             <div className="eyebrow mono">About · Imbroglio</div>
-            <h1 id="about-h1">Nobody reads privacy policies.</h1>
+            <h1 id="about-h1">An imbroglio is a&nbsp;tangle.</h1>
             <p className="lede">
-              They are long, dense, and written to be agreed to rather than understood. Imbroglio reads them so you
-              can see, sentence by sentence, what you are agreeing to.
+              Privacy policies are one, written to be agreed to, not understood. We pull them apart one sentence at a
+              time.
             </p>
           </div>
           <Knot still />
@@ -90,20 +95,19 @@ export default function AboutPage() {
               </h2>
               <div className="chapter-body">
                 <p>
-                  Imbroglio began in the fall of 2026 as a senior capstone at Metropolitan State University of
-                  Denver. The first team assignment asked for a big idea, and we used the one we actually wanted to
-                  build: for almost any website or app, there is no practical answer to the question “what am I
-                  actually agreeing to?”
+                  A senior capstone at MSU Denver, fall 2026, built around one question: what am I actually agreeing
+                  to?
                 </p>
-                <p>
-                  The projects that already tried fall into two camps. Volunteer-curated ratings are careful and
-                  trusted, but in more than a decade have graded only a few hundred services, and most of the sites
-                  people use every day have no grade at all. The newer AI browser extensions can read any document,
-                  but none of them publish a method or an accuracy figure, so there is no way to know whether to
-                  believe them. The research that solved both problems was never turned into something people could
-                  use.
-                </p>
-                <p>We wanted the coverage of the automated tools with the trust of the curated ones. That meant one rule above all others:</p>
+                <ul className="camps">
+                  <li>
+                    <b>Volunteer ratings</b> are careful and trusted, but have graded a few hundred services in over
+                    a decade.
+                  </li>
+                  <li>
+                    <b>AI browser extensions</b> read anything, but publish no method and no accuracy figure.
+                  </li>
+                </ul>
+                <p>We wanted the reach of one and the trust of the other. So, one rule above all:</p>
                 <p className="vow">
                   No finding without the exact sentence that supports it, checked in code against the document itself.
                 </p>
@@ -113,20 +117,18 @@ export default function AboutPage() {
             <Reach className="chapter">
               <h2 id="what-h">
                 <span className="eyebrow mono">02 · What we built</span>
-                A nutrition label for the fine print
+                A nutrition label for the fine&nbsp;print
               </h2>
               <div className="chapter-body">
-                <p>
-                  Imbroglio fetches a site’s privacy policy and terms of service, keeps every version, and asks the
-                  same fixed questions of each one. A model answers and must quote the document; our code throws out
-                  any quote it cannot find word for word in the stored text. Plain, published rules then turn the
-                  verified answers into a rating per category. No model ever decides a rating.
-                </p>
-                <p>
-                  The result is served free, on this site and in a browser extension, and every rating opens to the
-                  findings and the quotes behind it. Where a document is silent we say so, instead of filling the
-                  gap. We report what the documents say and let you decide.
-                </p>
+                <ol className="rules">
+                  {BUILT.map((line, i) => (
+                    <li key={line}>
+                      <span className="n mono">{String(i + 1).padStart(2, "0")}</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p>Free, here and in the browser extension. Where a document is silent, we say so.</p>
                 <p className="note mono">
                   <Suspense fallback={null}>
                     <SiteCount />
@@ -139,10 +141,7 @@ export default function AboutPage() {
             </Reach>
 
             <Chapter id="team" eyebrow="03 · The team" title="Four people, one semester" wide>
-              <p style={{ maxWidth: "66ch" }}>
-                Computer science students at MSU Denver, building Imbroglio as the CS 4360 Senior Experience project.
-                Every member writes code.
-              </p>
+              <p>MSU Denver computer science students, building Imbroglio for CS 4360 Senior Experience. Everyone writes code.</p>
               <ul className="people">
                 {TEAM.map((p) => (
                   <Reach as="li" key={p.name}>
@@ -169,9 +168,9 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ol>
-                <p style={{ marginTop: 22, maxWidth: "66ch" }}>
-                  If we got something wrong, <Link href="/report">tell us</Link>. A person rereads the finding against
-                  the document, and if the quote doesn’t support it, we withdraw it and work out the rating again.
+                <p style={{ marginTop: 22 }}>
+                  Something wrong? <Link href="/report">Tell us</Link>. A person rereads it against the document, and a
+                  quote that doesn’t hold up is withdrawn.
                 </p>
               </div>
             </Reach>

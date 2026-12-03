@@ -84,8 +84,15 @@
 .rp .rp-finding .verdict {
   font-size: 13px;
 }
+/* enough of the quote to recognize the finding by; the whole of it is on
+   the report, and in the "You're reporting" box once it's picked */
 .rp .rp-finding .q {
   grid-column: 2 / 4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-size: 15px;
   line-height: 1.45;
   color: #3c4d60;
@@ -224,5 +231,20 @@
   .rp .rp-next li::before {
     top: 4px;
     left: -7px;
+  }
+}
+
+/* a phone: the rating goes under the finding's line, so the line gets the
+   full width instead of a narrow column beside it */
+@media (max-width: 600px) {
+  .rp .rp-finding {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .rp .rp-finding .verdict {
+    grid-column: 2;
+  }
+  .rp .rp-finding .q,
+  .rp .rp-finding .meta {
+    grid-column: 2;
   }
 }

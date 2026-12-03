@@ -25,9 +25,10 @@ export const EXCERPT = {
 
 export type Clause = {
   line: number
-  // The verified quote comes first; `quoteChars` is how many characters of
-  // `text` it covers. Only those characters are tinted.
+  // The verified quote starts `quoteStart` characters into `text` (0 when it
+  // opens the line) and covers `quoteChars` characters. Only those are tinted.
   text: string
+  quoteStart?: number
   quoteChars: number
   key: string
   category: string
@@ -35,12 +36,14 @@ export type Clause = {
   note: string
 }
 
+// One clause for each rating the policy got (Info, Extensive, Moderate,
+// Limited; it has no Severe), so the front page shows the whole scale.
 export const CLAUSES: Clause[] = [
   {
     line: 25,
     text:
       "We may collect biometric identifiers and biometric information as defined under US laws, such as faceprints and voiceprints, from your user content. Where required by law, we will seek any required permissions from you prior to any such collection.",
-    quoteChars: 150,
+    quoteChars: 148,
     key: "collection",
     category: "Data collection",
     tier: "INFO",
@@ -50,31 +53,32 @@ export const CLAUSES: Clause[] = [
     line: 37,
     text:
       "To review, support, improve, and develop the Services, and train, test, and improve technology, such as machine learning models and algorithms, including by analyzing how people are using the Services; conducting research; soliciting feedback; monitoring your activity and usage across the devices you use to access the Services; and scanning, analyzing, and reviewing user content, messages, AI interactions, and associated metadata.",
-    quoteChars: 139,
+    quoteStart: 59,
+    quoteChars: 375,
     key: "ai_training",
     category: "AI and model training",
     tier: "EXTENSIVE",
     note: "trains models on content and messages",
   },
   {
-    line: 75,
+    line: 58,
     text:
-      "We use reasonable measures to help protect information from loss, theft, misuse, unauthorized access, disclosure, alteration, or destruction. You should understand that no data storage system or transmission of data over the Internet or any other public network can be guaranteed to be 100 percent secure.",
-    quoteChars: 138,
-    key: "security",
-    category: "Security",
-    tier: "INFO",
-    note: "“reasonable measures”, no more",
+      "Advertising, marketing, and analytics partners, who may receive certain Information You Provide, Automatically Collected Information, and Information From Other Sources for the purpose of providing their services.",
+    quoteChars: 213,
+    key: "selling_sharing",
+    category: "Data selling and sharing",
+    tier: "MODERATE",
+    note: "shares with advertising partners",
   },
   {
-    line: 76,
+    line: 64,
     text:
-      "We retain information for as long as necessary to provide the Services and for the other purposes set out in this Privacy Policy. We also retain information when necessary to comply with contractual and legal obligations, when we have a legitimate business interest to do so (such as improving and developing the Services, and enhancing its safety, security and stability), and for the exercise or defense of legal claims.",
-    quoteChars: 128,
-    key: "retention",
-    category: "Retention and deletion",
-    tier: "INFO",
-    note: "kept “as long as necessary”",
+      "We may share Information We Collect to comply with the law, including to respond to subpoenas, court orders, legal process, law enforcement requests, legal claims, or government inquiries. We may also disclose Information We Collect to enforce any terms applicable to the Services, and to protect and defend our rights, interests, safety, and security, and those of our affiliates, users, or the public.",
+    quoteChars: 188,
+    key: "government",
+    category: "Government requests",
+    tier: "LIMITED",
+    note: "discloses under legal process",
   },
 ]
 
@@ -82,9 +86,9 @@ export const CLAUSES: Clause[] = [
 // substring of a verified quote above.
 export const FRAGMENTS = [
   { text: "faceprints and voiceprints", line: 25 },
-  { text: "as long as necessary", line: 76 },
+  { text: "analytics partners", line: 58 },
   { text: "train, test, and improve technology", line: 37 },
-  { text: "reasonable measures", line: 75 },
+  { text: "subpoenas, court orders", line: 64 },
 ]
 
 // The headline finding the thread straightens into.

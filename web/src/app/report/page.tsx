@@ -42,15 +42,15 @@ function pickable(card: Scorecard): Pickable[] {
   return out.sort((a, b) => ORDER.indexOf(a.tier) - ORDER.indexOf(b.tier))
 }
 
-function Head({ site, pointing }: { site: string; pointing: boolean }) {
+function Head({ pointing }: { pointing: boolean }) {
   return (
     <div className="page-head">
       <div className="eyebrow mono">If we got something wrong</div>
       <h1>{pointing ? "Point at the sentence." : "Report a problem."}</h1>
       <p className="lede">
         {pointing
-          ? `Every finding on ${site} rests on a quote from its stored documents. Pick the one that’s wrong and tell us why. A person rereads it against the stored copy, and if the quote doesn’t hold, the finding is withdrawn and the rating worked out again.`
-          : "A rating, a finding, a quote, a site we read wrong. A team member rereads it against the stored document, and if the quote doesn’t support the finding, we withdraw it and work out the rating again."}
+          ? "Pick the finding that’s wrong and tell us why. A person rereads it against the stored copy, and a quote that doesn’t hold up is withdrawn."
+          : "A rating, a finding, a quote, a site we read wrong. A person rereads it against the stored document, and a quote that doesn’t hold up is withdrawn."}
       </p>
     </div>
   )
@@ -71,7 +71,7 @@ async function Prefilled({ searchParams }: { searchParams: Params }) {
   const initial = findings.find((f) => f.key === want || f.check_id === want)?.key ?? ""
   return (
     <>
-      <Head site={site} pointing={findings.length > 0} />
+      <Head pointing={findings.length > 0} />
       <section className="rp-body">
         <ReportForm site={site} findings={findings} initial={initial} />
       </section>
@@ -94,7 +94,7 @@ export default function ReportPage({ searchParams }: { searchParams: Params }) {
         <Suspense
           fallback={
             <>
-              <Head site="" pointing={false} />
+              <Head pointing={false} />
               <section className="rp-body">
                 <ReportForm />
               </section>
