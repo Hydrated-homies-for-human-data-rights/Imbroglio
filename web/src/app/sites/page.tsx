@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { BottomBar, Masthead } from "@/components/home/chrome"
 import { ratedSites } from "@/components/home/ratedSites"
+import RatingStrip from "@/components/home/RatingStrip"
 import Shelves from "@/components/home/Shelves"
 import "@/components/home/home.css"
 import "@/components/home/pages.css"
@@ -26,6 +27,7 @@ async function Head() {
           <h1>{sites ? `${sites.length} sites, sorted by what they take.` : "Every site we’ve rated."}</h1>
         </div>
         {!sites && <p className="note">The list is unavailable right now. Try again in a minute.</p>}
+        {sites && <RatingStrip tiers={sites.map((s) => s.tier)} />}
       </section>
       {sites && <Shelves sites={sites} />}
     </>

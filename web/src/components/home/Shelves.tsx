@@ -84,9 +84,14 @@ export default function Shelves({ sites }: { sites: ShelfSite[] }) {
                 <ul className="tiles">
                   {items.slice(0, cap).map((s) => (
                     <li key={s.domain}>
-                      <Link className="tile" href={`/site/${encodeURIComponent(s.domain)}`}>
+                      <Link className="tile" href={`/site/${encodeURIComponent(s.domain)}`} data-tier={s.tier}>
                         <span className="d">{s.domain}</span>
                         <span className="s">{s.score ?? ""}</span>
+                        {s.score != null && (
+                          <span className="bar" aria-hidden="true">
+                            <i style={{ width: `${s.score}%` }} />
+                          </span>
+                        )}
                         <span className="r">{s.reason}</span>
                       </Link>
                     </li>

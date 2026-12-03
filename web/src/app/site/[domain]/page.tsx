@@ -6,6 +6,7 @@ import RequestForm from "@/components/RequestForm"
 import RequestProgress from "@/components/RequestProgress"
 import SiteFrame from "@/components/report/SiteFrame"
 import { ApiError, getSite, type Site } from "@/lib/api"
+import { scoreBands } from "@/lib/bands"
 import { FALLBACK_MESSAGE, linkCanHelp, nextStep } from "@/lib/failure"
 import { cleanDomain, shortDate } from "@/lib/format"
 
@@ -108,7 +109,7 @@ async function SiteContent({ params }: { params: PageProps<"/site/[domain]">["pa
       />
     )
   }
-  if (site.scorecard) return <Report site={site} />
+  if (site.scorecard) return <Report site={site} bands={await scoreBands()} />
   if (isUnknown(site)) notFound()
 
   if (site.state === "queued" || site.state === "analyzing") {

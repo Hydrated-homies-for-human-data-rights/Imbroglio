@@ -211,7 +211,27 @@
 }
 .find .also .v {
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
+/* the score as a short bar under the rating */
+.find .also .rowbar {
+  position: relative;
+  width: 110px;
+  height: 3px;
+  background: var(--rule);
+}
+.find .also .rowbar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentColor;
+}
+.find .also .v[data-tier="SEVERE"] .rowbar { color: var(--sev-severe); }
+.find .also .v[data-tier="EXTENSIVE"] .rowbar { color: var(--sev-extensive); }
+.find .also .v[data-tier="MODERATE"] .rowbar { color: var(--sev-moderate); }
+.find .also .v[data-tier="LIMITED"] .rowbar { color: var(--sev-limited); }
 .find .also a:hover .d,
 .find .also a:focus-visible .d {
   text-decoration: underline;

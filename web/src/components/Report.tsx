@@ -12,6 +12,7 @@ import { CATEGORY_ABOUT } from "./home/data"
 import CopyRequest from "./CopyRequest"
 import NextSteps from "./NextSteps"
 import SitePageButton from "./SitePageButton"
+import ScoreThread from "./improve/ScoreThread"
 import ShareButton from "./ShareButton"
 
 // Privacy report page, fed with /v1/sites/{domain}: first drawn from the UX
@@ -23,7 +24,18 @@ const TAGS: Record<Evidence["provenance"], string> = {
   agreed: "Agreed",
 }
 
-export default function Report({ site }: { site: Site }) {
+// Short names for the seven categories, for the at-a-glance row
+const SHORT: Record<string, string> = {
+  selling_sharing: "Selling",
+  collection: "Collection",
+  retention: "Retention",
+  user_rights: "Your rights",
+  security: "Security",
+  ai_training: "AI training",
+  government: "Government",
+}
+
+export default function Report({ site, bands = {} }: { site: Site; bands?: Record<string, [number, number]> }) {
   const card = site.scorecard!
   const headline = ratingOf[card.headline]
   // Which categories are open. Each one opens right under its own row, so
@@ -46,6 +58,15 @@ export default function Report({ site }: { site: Site }) {
       ? { rated: card.documents[0], other: card.documents[0] === "privacy" ? ("terms" as const) : ("privacy" as const) }
       : null
   const score = card.score ?? null
+  // The score as a thread from 100 down, one length per answer that takes
+  // points off. The rating's range can hold the published score above where
+  // the points alone end; the thread then shows both.
+  const catName = new Map(card.categories.map((c) => [c.key, c.name]))
+  const taken = score?.deductions ?? []
+  const legs = taken.map((d, i) => ({
+    to: Math.max(score!.starts_at - taken.slice(0, i + 1).reduce((t, x) => t + x.points, 0), 0),
+    label: catName.get(d.category) ?? d.category,
+  }))
   const shareText = `${site.domain} is rated ${headline}${score ? `, ${score.value}/100,` : ""} on Imbroglio, with the quotes from its own policy behind it.`
 
   // A link straight to a category (the extension's "read the quotes on the
@@ -125,11 +146,32 @@ export default function Report({ site }: { site: Site }) {
               ? "Too few of the key questions were answered to rate this site."
               : `Set by ${card.headline_categories.join(", ")}`}
           </p>
+          <p className="lbl mono glance-lbl">All seven at a glance</p>
+          <ul className="glance">
+            {card.categories.map((c) => (
+              <li key={c.key}>
+                <a href={`#${c.key}`} aria-label={`${c.name}: ${ratingOf[c.tier]}`}>
+                  <i className="glance-mark" data-tier={c.tier} aria-hidden="true" />
+                  <span>{SHORT[c.key] ?? c.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <div>
           {score ? (
             <>
               <p className="lbl mono">How the score adds up</p>
+              {legs.length > 0 && (
+                <ScoreThread
+                  mode="loss"
+                  now={score.starts_at}
+                  final={score.value}
+                  tier={card.headline}
+                  legs={legs}
+                  bands={bands}
+                />
+              )}
               <ol className="ledger">
                 <li>
                   <span className="n">{score.starts_at}</span>
