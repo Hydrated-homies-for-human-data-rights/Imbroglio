@@ -735,3 +735,355 @@
   width: 100%;
   box-sizing: border-box;
 }
+
+/* ---- for the people who run a site (/site/{domain}/improve) ---- */
+.rep .imp-lede {
+  margin: 14px 0 0;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #2b3e52;
+}
+/* where the score stands: the rating left, the thread to 100 right */
+.rep .imp-now {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 0 48px;
+  margin-top: 32px;
+  padding: 28px 0 30px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* the score as a thread: legs above, knots on it, rating bands under it */
+.rep .sthread {
+  margin: 0;
+  padding: 44px 0 0;
+}
+.rep .sthread-track {
+  position: relative;
+  height: 4px;
+  background: var(--rule);
+}
+.rep .sthread-leg {
+  position: absolute;
+  top: -1px;
+  height: 6px;
+  background: var(--pink);
+}
+.rep .sthread-leg:nth-child(even) {
+  background: var(--pink-deep);
+}
+.rep .sthread-leg-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rep .sthread-leg-label span {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rep .sthread-knot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--sheet);
+  border: 2px solid var(--pink-deep);
+  font-style: normal;
+}
+.rep .sthread-knot.now {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: currentColor;
+  border-color: currentColor;
+}
+.rep .sthread-knot b {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rep .sthread-knot.now b {
+  color: inherit;
+}
+.rep .sthread-knot.now b span {
+  font-weight: 400;
+}
+.rep .sthread-bands {
+  position: relative;
+  height: 22px;
+  margin-top: 46px;
+}
+.rep .sthread-bands span {
+  position: absolute;
+  top: 0;
+  padding-top: 6px;
+  border-top: 2px solid currentColor;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rep .sthread-bands span + span {
+  margin-left: 2px;
+}
+
+/* an unclear site: one mark per red-flag question */
+.rep .imp-flags {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rep .imp-flags i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed var(--rule);
+}
+.rep .imp-flags i.need {
+  border-color: var(--pink-deep);
+}
+.rep .imp-flags i.on {
+  border: 2px solid var(--ink);
+  background: var(--ink);
+}
+.rep .imp-flags-note {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #2b3e52;
+}
+
+.rep .imp-sec {
+  margin-top: 64px;
+}
+.rep .imp-list,
+.rep .imp-gaps,
+.rep .imp-rules {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.rep .imp-item {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: 48px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.rep .imp-pts {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sev-extensive);
+}
+.rep .imp-item h3 {
+  margin: 10px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rep .imp-q {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.rep .imp-now-line {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rep .imp-quote {
+  margin: 12px 0 0;
+}
+.rep .imp-quote blockquote {
+  margin: 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--pink);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.5;
+  color: #2b3e52;
+}
+.rep .imp-quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rep .imp-quote details summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--pink-deep);
+  text-underline-offset: 3px;
+}
+.rep .imp-quote details p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  color: #2b3e52;
+}
+.rep .imp-if-lbl {
+  margin-top: 22px;
+}
+.rep .imp-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rep .imp-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rep .imp-steps li::before {
+  content: none;
+}
+.rep .imp-to {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rep .imp-to::before {
+  content: "→ ";
+  color: var(--pink-deep);
+}
+.rep .imp-src {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.rep .imp-gaps li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: 48px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rep .imp-gap-cat {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rep .imp-gap-cat b {
+  color: var(--pink-ink);
+  font-weight: 500;
+}
+.rep .imp-rules li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.rep .imp-rules .mono {
+  font-size: 14px;
+  color: var(--pink-ink);
+  padding-top: 3px;
+}
+.rep .imp-rules p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #2b3e52;
+}
+.rep .imp-rules b {
+  color: var(--ink);
+}
+.rep .imp-sec > .note {
+  margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+  .rep .imp-now,
+  .rep .imp-item,
+  .rep .imp-gaps li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .rep .imp-now {
+    row-gap: 26px;
+  }
+}
+@media (max-width: 600px) {
+  /* too narrow to name each leg on the thread: the knots carry the numbers */
+  .rep .sthread {
+    padding-top: 8px;
+  }
+  .rep .sthread-leg-label {
+    display: none;
+  }
+  .rep .sthread-bands span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+
+/* ---- for companies (/companies) ---- */
+.rep.co .co-form {
+  width: min(620px, 100%);
+  margin-top: 32px;
+}
+.rep.co .co-bad {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--pink-ink);
+}
+.rep.co .co-example {
+  margin-top: 56px;
+}
+.rep.co .co-ex-site {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* a leg that ends at the right edge keeps its label inside the page */
+.rep .sthread-leg.end .sthread-leg-label {
+  left: auto;
+  right: -9px;
+  text-align: right;
+}
+/* the top band is the narrowest: its word may run left over the band before */
+.rep .sthread-bands span:last-child {
+  display: flex;
+  justify-content: flex-end;
+  overflow: visible;
+}
