@@ -47,7 +47,7 @@ const SHORT: [string, string][] = [
 export default function PrivacyPage() {
   return (
     <div className="home page about">
-      <Thread route={ROUTE} drive="time" />
+      <Thread route={ROUTE} />
       <Masthead current="/privacy" />
       <main className="page-main" id="main">
         <section className="hero" aria-labelledby="privacy-h1">
