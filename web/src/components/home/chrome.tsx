@@ -34,6 +34,20 @@ const NAV = [
   { href: "/about", label: "About" },
 ]
 
+// `current` is the page itself; `section` marks the link a page sits under
+// (a site's report is part of Every site) without claiming to be that page.
+function NavLinks({ current, section }: { current?: string; section?: string }) {
+  return NAV.map((n) => (
+    <Link
+      key={n.href}
+      href={n.href}
+      aria-current={n.href === current ? "page" : n.href === section ? "true" : undefined}
+    >
+      {n.label}
+    </Link>
+  ))
+}
+
 // The skip link is the first thing a keyboard reaches on every page; each
 // page's <main> carries id="main".
 export function SkipLink() {
@@ -46,7 +60,15 @@ export function SkipLink() {
 
 // `search` puts a search box in the bar, between the wordmark and the
 // links (the search page keeps its query there).
-export function Masthead({ current, search }: { current?: string; search?: React.ReactNode }) {
+export function Masthead({
+  current,
+  section,
+  search,
+}: {
+  current?: string
+  section?: string
+  search?: React.ReactNode
+}) {
   return (
     <>
     <SkipLink />
@@ -54,13 +76,25 @@ export function Masthead({ current, search }: { current?: string; search?: React
       <div className="masthead-inner">
         <Wordmark />
         {search}
-        <nav aria-label="Primary">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={n.href === current ? "page" : undefined}>
-              {n.label}
-            </Link>
-          ))}
+        <nav aria-label="Primary" className="nav-main">
+          <NavLinks current={current} section={section} />
         </nav>
+        {/* On phones the links sit behind a Menu button instead (the row
+            above is hidden there). A <details> opens without any script. */}
+        <details className="nav-menu">
+          <summary>
+            Menu
+            <svg className="i-open" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <svg className="i-close" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </summary>
+          <nav aria-label="Primary">
+            <NavLinks current={current} section={section} />
+          </nav>
+        </details>
       </div>
     </header>
     </>

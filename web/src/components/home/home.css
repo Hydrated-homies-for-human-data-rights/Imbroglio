@@ -118,6 +118,19 @@
   text-underline-offset: 5px;
   text-decoration-thickness: 2px;
 }
+/* the page you're on: a paper-colored pill on the pink bar, so it reads at a
+   glance and doesn't look like the hover underline. The negative margin keeps
+   the links where they were. */
+.masthead nav a[aria-current] {
+  margin: -6px -12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+}
+.masthead nav a[aria-current]:hover {
+  text-decoration: none;
+}
 .bottombar {
   background: var(--pink);
   border-top: 1px solid #dbe1e7;
@@ -870,12 +883,7 @@
     gap: 6px 16px;
     padding: 10px 16px;
   }
-  /* the links wrap under the wordmark instead of being cut */
-  .masthead nav {
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    font-size: 13px;
-  }
+  /* the links: a Menu button on phones, at the end of this file */
   .band {
     padding: 64px calc(16px + var(--gutter)) 40px;
   }
@@ -1574,5 +1582,94 @@
 @media (prefers-reduced-motion: reduce) {
   .home .req-steps li[data-state="now"] .knot {
     animation: none;
+  }
+}
+
+/* ---- the phone nav: a Menu button (components/home/chrome.tsx) ----
+   Below 768px the bar's row of links is hidden and a <details> Menu button
+   drops them down as a list over the page. */
+.masthead .nav-menu {
+  display: none;
+}
+@media (max-width: 767px) {
+  .masthead:has(.nav-menu[open]) {
+    z-index: 30;
+  }
+  .masthead .nav-main {
+    display: none;
+  }
+  .masthead .nav-menu {
+    display: block;
+    margin-left: auto;
+  }
+  .masthead .find-box {
+    order: 3;
+  }
+  .nav-menu summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 4px 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    list-style: none;
+    cursor: pointer;
+  }
+  .nav-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-menu summary svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-menu .i-close,
+  .nav-menu[open] .i-open {
+    display: none;
+  }
+  .nav-menu[open] .i-close {
+    display: block;
+  }
+  .nav-menu summary:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .nav-menu nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 6px 16px 14px;
+    background: var(--pink);
+    border-bottom: 1px solid #dbe1e7;
+    box-shadow: 0 12px 24px rgb(17 37 58 / 0.12);
+  }
+  .nav-menu nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 12px;
+    border-top: 1px solid rgb(0 0 0 / 0.08);
+    font-size: 18px;
+    font-weight: 500;
+    color: #000;
+    text-decoration: none;
+  }
+  .nav-menu nav a:first-child {
+    border-top: 0;
+  }
+  .masthead .nav-menu nav a[aria-current] {
+    margin: 2px 0;
+    padding: 0 12px;
+    border-top-color: transparent;
+    border-radius: 12px;
+  }
+  .masthead .nav-menu nav a[aria-current] + a {
+    border-top-color: transparent;
   }
 }

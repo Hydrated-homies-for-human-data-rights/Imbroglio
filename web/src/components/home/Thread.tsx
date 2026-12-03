@@ -17,8 +17,9 @@ import { threadStore } from "./reach"
 // reached.
 //
 // `drive="time"` draws the whole thread once, over `duration` ms from when
-// the page loads, instead of following the scroll: the about page uses it,
-// where the thread is a spine down the story rather than something pulled.
+// the page loads, instead of following the scroll. No page uses it now: the
+// about and privacy pages did, and a thread drawing itself while the reader
+// sat still read as a glitch, so they follow the scroll like the rest.
 
 export type Side = "left" | "right" | "top" | "bottom" | "center"
 export type Stop = { id: string; side: Side }
@@ -231,7 +232,25 @@ export default function Thread({
       const pts: Pt[] = []
       for (const p of raw) {
         const prev = pts[pts.length - 1]
+        // The thread only ever runs down the page. If a stop sits above the
+        // one before it (on phones the about page's rail ends a little below
+        // its closing line), that run stops at the stop's height instead of
+        // overshooting and climbing back.
+        if (prev && pts.length > 1 && p.y < prev.y - 0.5) prev.y = Math.max(p.y, pts[pts.length - 2].y)
         if (prev && Math.abs(prev.x - p.x) > 0.5 && Math.abs(prev.y - p.y) > 0.5) pts.push({ x: prev.x, y: p.y })
+        // A point in the middle of a straight line is no corner. Drop it, and
+        // above all drop one the line runs past and then doubles back from:
+        // the research page's knot ends left of its first line's right end,
+        // so the thread stepped right to that end, then reversed across the
+        // page over itself, leaving a jut at the turn.
+        while (pts.length >= 2) {
+          const a = pts[pts.length - 2]
+          const b = pts[pts.length - 1]
+          const flat = Math.abs(a.y - b.y) < 0.5 && Math.abs(b.y - p.y) < 0.5
+          const plumb = Math.abs(a.x - b.x) < 0.5 && Math.abs(b.x - p.x) < 0.5
+          if (flat || plumb) pts.pop()
+          else break
+        }
         pts.push(p)
       }
       const { d, dense } = threadPath(pts)
