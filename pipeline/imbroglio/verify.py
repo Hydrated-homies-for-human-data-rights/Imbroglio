@@ -193,3 +193,46 @@ def exact_quotes(quotes: list[str], document: str) -> list[str | None]:
 
 def exact_quote(quote: str, document: str) -> str | None:
     return exact_quotes([quote], document)[0]
+
+
+# --- has a quoted passage left the document? ----------------------------------
+
+MIN_LOST_WORDS = 4         # shorter pieces say too little to act on
+# Marks of text decoded with the wrong charset (recheck.is_encoding_repair).
+_GARBLED = re.compile(r"[ÃÂâ€\ufffd]")
+
+
+def _word_run(text: str, ascii_only: bool) -> str:
+    """The text as bare words with single spaces, padded, so a run of words
+    can be searched for without punctuation, markup or case in the way.
+    `ascii_only` reads the raw text: canon() turns the ™ of a garbled
+    apostrophe into the letters "tm"."""
+    words = re.findall(r"[a-z0-9]+", text.lower()) if ascii_only else re.findall(r"\w+", canon(text))
+    return f" {' '.join(words)} "
+
+
+def lost_passages(quotes: list[str], old: str, new: str) -> list[str]:
+    """Quoted passages that are word for word in `old` and not in `new`.
+
+    Stricter than find_quote on purpose: the question is whether to pay for a
+    new reading, so a passage counts as lost only if this same comparison
+    finds it in the old text. An ellipsis quote is looked up piece by piece.
+    A garbled piece is compared on plain letters, or a page that was only
+    decoded properly this time would seem to have lost it."""
+    runs: dict[tuple[str, bool], str] = {}
+
+    def run(which: str, ascii_only: bool) -> str:
+        key = (which, ascii_only)
+        if key not in runs:
+            runs[key] = _word_run(old if which == "old" else new, ascii_only)
+        return runs[key]
+
+    lost = []
+    for quote in quotes:
+        for piece in _ELLIPSIS.split(quote):
+            ascii_only = bool(_GARBLED.search(piece))
+            words = _word_run(piece, ascii_only)
+            if (len(words.split()) >= MIN_LOST_WORDS and words in run("old", ascii_only)
+                    and words not in run("new", ascii_only)):
+                lost.append(piece.strip())
+    return lost

@@ -279,9 +279,10 @@ def test_backlog_rates_skipped_documents_oldest_first_within_budget(conn, fake_l
     assert analysis.pending_versions(conn) == [new]
 
 
-def test_backlog_leaves_changed_policies_alone(conn, fake_llm):
-    # Rechecks only detect changes. A rated document whose newer version
-    # hasn't been analyzed is not "skipped", so the backlog doesn't pay for it.
+def test_a_changed_policy_is_not_pending(conn, fake_llm):
+    # A rated document whose newer version hasn't been analyzed is not
+    # "skipped". Whether it is read again is changed_versions' decision
+    # (test_reread_changed.py).
     rated = _store(conn, "changed.example", POLICY + " v1")
     assert analysis.ensure_analyzed(conn, rated) == "analyzed"
     _store(conn, "changed.example", POLICY + " v2")

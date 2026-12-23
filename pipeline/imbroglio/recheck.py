@@ -2,8 +2,9 @@
 record whether its text changed. Detect-only: nothing is rated here, so a
 recheck costs no model calls. A changed document gets a new version and a
 change event; ratings keep coming from the newest version that has been
-rated (db.site_findings, api._documents) until someone rates the new one
-(`cli extract --all`). A page that only comes back decoded properly (the
+rated (db.site_findings, api._documents) until the new one is rated: by the
+worker's backlog pass when a passage the rating quotes is gone
+(analysis.changed_versions), otherwise by hand (`cli extract --all`). A page that only comes back decoded properly (the
 same words, without the garbling of the pre-Nov 22 charset bug) is stored as
 a new version but is not a change (is_encoding_repair).
 

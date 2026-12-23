@@ -20,12 +20,15 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Iterator
+from itertools import islice
 
 import psycopg
 
 from . import SERVER_ONLY, scorer
 from .llm_extract import Extraction, extract
 from .rubric import load
+from .verify import lost_passages
 
 log = logging.getLogger("imbroglio")
 
@@ -290,8 +293,7 @@ def pending_versions(conn: psycopg.Connection, domain: str | None = None,
     the rubric (no version of it has findings) and hasn't used up its tries,
     oldest first. These are the documents whose analysis was skipped (daily
     budget, extraction off) or failed. A document that was rated and has
-    changed since is left alone: rechecks only detect changes (recheck.py),
-    and re-analyzing changed policies is a separate, deliberate spend.
+    changed since is not one of them: see changed_versions.
     Held documents are never pending, and neither is text too long to read
     (worth_trying_sql). `domain` narrows it to one site."""
     rows = conn.execute(
@@ -316,11 +318,116 @@ def pending_versions(conn: psycopg.Connection, domain: str | None = None,
     return [r[0] for r in rows]
 
 
+# --- rated documents that changed -------------------------------------------
+#
+# A recheck stores a changed policy as a new version and rates nothing, so the
+# report keeps the old rating and its old quotes. When the new text no longer
+# has a passage the rating quotes, the report shows a receipt the policy
+# doesn't contain any more, and that document is read again. Other edits are
+# left for a person to decide on (`cli extract`), since most are small.
+
+REREAD_CHANGED = os.environ.get("REREAD_CHANGED", "1") == "1"  # 0 turns it off
+# A new version with less than this share of the old one's words is more
+# likely a page that didn't load whole (wix.com terms: 16,737 words, then
+# 1,255) than a rewrite. Every quote is missing from it, so it would be rated
+# on a fragment. A person looks at it instead.
+MIN_LENGTH_SHARE = 0.5
+
+# (rated version, newest version, rubric) -> verdict. Versions never change, so
+# each pair is read from the database once per process, not every hour.
+_verdicts: dict[tuple[int, int, str], str] = {}
+
+
+def _changed_pairs(conn, rubric_version: str) -> list[tuple[int, int, str, str]]:
+    """(rated version, newest version, domain, doc_type) for documents whose
+    newest version isn't rated while an older one is, oldest change first.
+    The rated version is the one the site shows (db.RATED_FIRST). Left out:
+    held documents, versions the model can't read or failed on
+    (worth_trying_sql), and documents whose last successful check found an
+    earlier text again ('reverted'), because the newest stored version is not
+    what the page says now."""
+    return conn.execute(
+        f"""WITH latest AS (
+               SELECT DISTINCT ON (d.id) d.id AS document_id, s.domain, d.doc_type, d.valid_from,
+                      v.id AS version_id, v.fetched_at
+               FROM documents d JOIN services s ON s.id = d.service_id
+               JOIN document_versions v ON v.document_id = d.id
+               WHERE d.held_reason IS NULL
+               ORDER BY d.id, v.fetched_at DESC, v.id DESC)
+           SELECT rated.id, l.version_id, l.domain, l.doc_type
+           FROM latest l
+           JOIN LATERAL (
+               SELECT v.id FROM document_versions v
+               WHERE v.document_id = l.document_id AND v.id <> l.version_id
+                 AND v.fetched_at >= coalesce(l.valid_from, '-infinity'::timestamptz)
+                 AND EXISTS (SELECT 1 FROM findings f WHERE f.version_id = v.id
+                             AND f.rubric_version = %(rubric)s)
+               ORDER BY v.fetched_at DESC, v.id DESC LIMIT 1) rated ON true
+           LEFT JOIN LATERAL (
+               SELECT c.outcome FROM document_checks c
+               WHERE c.document_id = l.document_id AND c.outcome <> 'failed'
+                 AND c.checked_at >= l.fetched_at
+               ORDER BY c.checked_at DESC, c.id DESC LIMIT 1) seen ON true
+           WHERE NOT EXISTS (SELECT 1 FROM findings f WHERE f.version_id = l.version_id
+                             AND f.rubric_version = %(rubric)s)
+             AND seen.outcome IS DISTINCT FROM 'reverted'
+             AND {worth_trying_sql("l.version_id")}
+           ORDER BY l.fetched_at, l.version_id""",
+        worth_trying_params(rubric_version),
+    ).fetchall()
+
+
+def _verdict(conn, rated: int, newest: int, rubric_version: str) -> str:
+    """'reread' (a quoted passage is gone), 'short' (the new text looks cut
+    off) or 'keep' (every quote we could look for is still there)."""
+    key = (rated, newest, rubric_version)
+    if key not in _verdicts:
+        texts = dict(conn.execute(
+            "SELECT id, normalized_text FROM document_versions WHERE id = ANY(%s)",
+            ([rated, newest],)).fetchall())
+        quotes = [q for (qs,) in conn.execute(
+            """SELECT quotes FROM findings WHERE version_id = %s AND rubric_version = %s
+               AND verified AND withdrawn_at IS NULL""", (rated, rubric_version)) for q in qs or []]
+        old, new = texts[rated], texts[newest]
+        if not lost_passages(quotes, old, new):
+            _verdicts[key] = "keep"
+        elif len(new.split()) < len(old.split()) * MIN_LENGTH_SHARE:
+            _verdicts[key] = "short"
+        else:
+            _verdicts[key] = "reread"
+    return _verdicts[key]
+
+
+def changed_versions(conn: psycopg.Connection, rubric_version: str | None = None,
+                     ) -> Iterator[tuple[int, str, str, str]]:
+    """(newest version, domain, doc_type, 'reread' or 'short') for rated
+    documents that lost a passage their rating quotes. One at a time, so a
+    caller that stops early hasn't fetched the rest."""
+    rubric_version = rubric_version or RUBRIC_VERSION
+    for rated, newest, domain, doc_type in _changed_pairs(conn, rubric_version):
+        verdict = _verdict(conn, rated, newest, rubric_version)
+        if verdict != "keep":
+            yield newest, domain, doc_type, verdict
+
+
+def _backlog(conn) -> Iterator[int]:
+    """What the hourly pass reads, in order: documents never rated, then
+    rated ones that lost a quoted passage."""
+    yield from pending_versions(conn, limit=BACKLOG_BATCH)
+    if REREAD_CHANGED:
+        for version_id, domain, doc_type, verdict in changed_versions(conn):
+            if verdict == "reread":
+                log.info("backlog: %s %s lost a passage its rating quotes, reading it again",
+                         domain, doc_type)
+                yield version_id
+
+
 def analyze_backlog(stop=None) -> dict[str, int]:
-    """One pass over pending_versions, oldest first, stopping at
+    """One pass over _backlog, at most BACKLOG_BATCH documents, stopping at
     BACKLOG_BUDGET_SHARE of the daily budget. The worker runs it hourly, so a
     site skipped for the budget is rated on a later day without anyone
-    asking again. Returns what happened, counted."""
+    asking again, and a rating follows its policy when the policy drops what
+    the rating quotes. Returns what happened, counted."""
     from . import db
 
     counts: dict[str, int] = {}
@@ -331,7 +438,7 @@ def analyze_backlog(stop=None) -> dict[str, int]:
         if not conn.execute("SELECT pg_try_advisory_lock(%s)", (_BACKLOG_LOCK,)).fetchone()[0]:
             return counts
         try:
-            for version_id in pending_versions(conn, limit=BACKLOG_BATCH):
+            for version_id in islice(_backlog(conn), BACKLOG_BATCH):
                 if stop is not None and stop.is_set():
                     break
                 if spent_last_24h(conn) >= DAILY_BUDGET_USD * BACKLOG_BUDGET_SHARE:
