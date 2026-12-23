@@ -586,6 +586,10 @@ def main() -> int:
     rc.add_argument("--no-playwright", action="store_true")
     rc.add_argument("--dry-run", action="store_true", help="fetch and compare, store nothing")
 
+    sub.add_parser("changed",
+                   help="list rated documents whose newest version lost a passage the rating quotes: "
+                        "the worker reads these again, except those that look cut off (read-only)")
+
     sd = sub.add_parser("store-document",
                         help="store a policy you fetched by hand, for sites that block the crawler "
                              "(lifts a hold on that document: this is the right page)")
@@ -700,6 +704,19 @@ def main() -> int:
             if c.outcome != "unchanged":
                 print(f"{c.outcome:<10} {c.domain:<28} {c.doc_type:<8} {c.note}")
         print(recheck.summary(checks))
+        return 0
+
+    if args.command == "changed":
+        from . import analysis, db
+        conn = db.connect()
+        counts = {"reread": 0, "short": 0}
+        for version_id, domain, doc_type, verdict in analysis.changed_versions(conn):
+            counts[verdict] += 1
+            print(f"{domain:<28} {doc_type:<8} version {version_id:<7} "
+                  + ("waiting to be read again" if verdict == "reread"
+                     else "much shorter than before, check the page"))
+        conn.close()
+        print(f"{counts['reread']} waiting to be read again, {counts['short']} to check by hand")
         return 0
 
     if args.command == "offsite-documents":
