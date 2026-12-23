@@ -275,7 +275,8 @@ BACKLOG_TICK_SECONDS = 3600.0
 def _backlog_loop() -> None:
     """Once an hour, analyze stored documents still waiting for it, oldest
     first, within the daily LLM budget (analysis.analyze_backlog). Without
-    this a site whose analysis was skipped for the budget stayed unrated.
+    this a site whose analysis was skipped for the budget stayed unrated,
+    and a rating kept quoting sentences its policy had dropped.
     Worker service only, like the recheck schedule."""
     _stop.wait(RECHECK_FIRST_DELAY)
     while not _stop.is_set():

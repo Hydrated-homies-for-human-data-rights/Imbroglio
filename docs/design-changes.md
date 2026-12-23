@@ -27,7 +27,7 @@ whenever a planned piece changes.
 | Segment classifier in the live pipeline (S3) | Baseline measured (macro F1 0.765); the neural network classifier is in progress; not wired in yet |
 | Clause retrieval with sentence-transformers and pgvector | Not started. Its answer key (verified quotes from the label export) is ready |
 | Confidence calibration | Not started |
-| Daily change monitor on Railway cron (F7) | Rechecks run inside the worker service instead of a cron: every hour it fetches the documents not checked in `RECHECK_DAYS` and stores any change as a new version with a change event. Detect-only; re-rating a changed policy is still done by hand, and there is no public change feed yet |
+| Daily change monitor on Railway cron (F7) | Rechecks run inside the worker service instead of a cron: every hour it fetches the documents not checked in `RECHECK_DAYS` and stores any change as a new version with a change event. The recheck itself is detect-only. An hourly pass then rates a changed policy again if a sentence its rating quotes is gone, within the daily budget; other changes are still re-rated by hand, and there is no public change feed yet |
 | ToS;DR staleness flags and grade comparison | Letter grades proved unusable for comparison; switching to their per-finding verdicts |
 | Open Terms Archive for historical versions | Not used yet |
 | Request voting (F6) | Requests and the queue work; voting isn't built |
