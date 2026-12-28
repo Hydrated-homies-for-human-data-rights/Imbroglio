@@ -109,6 +109,34 @@ def test_a_new_sentence_answers_a_question_that_had_no_answer(conn, script):
     assert len(script[1]) == 2
 
 
+@pytest.mark.parametrize("budget", [5, 0.07])
+def test_an_added_sentence_changes_the_answer_though_the_old_quote_stays(conn, script, monkeypatch, budget):
+    monkeypatch.setattr(analysis, "DAILY_BUDGET_USD", budget)
+    added = "We sell call recordings to our partners."
+    vid = _read(conn, script, NO, ("yes", added), new=f"{NEW} {added}")
+    assert _answer(conn, vid)[0] == "yes"
+    assert len(script[1]) == 2
+
+
+def test_an_answer_withdrawn_during_the_second_reading_stays_withdrawn(conn, script, monkeypatch):
+    script[0][:] = [NO, YES, NO]
+    old = _store(conn, OLD)
+    analysis.ensure_analyzed(conn, old)
+    vid, real = _store(conn, NEW), analysis.extract
+
+    def extract(*args):
+        if len(script[1]) == 2:                                      # the second reading of NEW
+            with db.connect() as other:
+                other.execute("""UPDATE findings SET withdrawn_at = now(), withdrawn_reason = 'r',
+                                 withdrawn_by = 'g' WHERE version_id = %s AND check_id = %s""", (old, SELLS))
+        return real(*args)
+
+    monkeypatch.setattr(analysis, "extract", extract)
+    assert analysis.ensure_analyzed(conn, vid) == "analyzed"
+    assert conn.execute("SELECT withdrawn_at IS NOT NULL FROM findings WHERE version_id = %s AND check_id = %s",
+                        (vid, SELLS)).fetchone()[0]
+
+
 def test_the_old_quote_is_used_when_only_the_new_quote_fails(conn, script):
     vid = _read(conn, script, NO, ("no", FAKE_QUOTE))
     assert _answer(conn, vid) == ("no", True, "reading 1")

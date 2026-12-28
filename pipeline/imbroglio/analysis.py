@@ -203,7 +203,7 @@ def _held(conn, version_id: int) -> bool:
 #
 # Two readings of the same text agree on 88% of answers, so reading a changed
 # policy again also changes answers about parts nobody edited (Dec 24, 2026:
-# 69 answers in 76 documents). Such a change needs a second reading that agrees.
+# 65 answers in 76 documents). Such a change needs a second reading that agrees.
 
 SECOND_READING = os.environ.get("SECOND_READING", "1") == "1"  # 0 turns it off
 
@@ -241,17 +241,21 @@ def _standing_answers(conn, previous: int, old: str, new: str, rubric) -> dict[s
 def unexplained_flips(standing: dict[str, Finding], findings: list[Finding], old: str,
                       new: str) -> list[str]:
     """Checks whose answer changed although the text gives no reason to: the
-    old answer's quotes are all still there or, where the old answer was "not
-    disclosed", what the new one quotes was already in the old text."""
+    old answer still stands, and nothing the new one quotes is new. An added
+    sentence is a reason even when the old quote is still there ("we do not
+    sell your email address" can stay while "we sell call recordings" is
+    added), so such an answer goes through."""
     flips = []
     for f in findings:
         before = standing.get(f.check_id)
         if before is None or (f.verified and f.status == before.status):
             continue
-        if before.status == NOT_DISCLOSED:
+        if f.verified:
             quotes = [q for q, ok in zip(f.quotes, f.quotes_verified) if ok]
-            if not f.verified or not all(verify_quotes(quotes, old)) or lost_passages(quotes, new, old):
+            if not all(verify_quotes(quotes, old)) or lost_passages(quotes, new, old):
                 continue
+        elif before.status == NOT_DISCLOSED:
+            continue                       # neither answer says anything: nothing to keep
         flips.append(f.check_id)
     return flips
 
@@ -260,13 +264,16 @@ def _keep_answers(conn, previous: int, version_id: int, rubric_version: str,
                   kept: list[Finding]) -> None:
     """Store the previous version's answers for this one. Model, run and
     provenance stay those of the reading that gave the answer; the quotes were
-    checked against this version's text."""
+    checked against this version's text. An answer withdrawn while the second
+    reading ran is copied withdrawn."""
     for f in kept:
         conn.execute(
             """INSERT INTO findings (version_id, run_id, rubric_version, check_id, category, status,
-                                     quotes, quotes_verified, verified, explanation, model, provenance)
+                                     quotes, quotes_verified, verified, explanation, model, provenance,
+                                     withdrawn_at, withdrawn_reason, withdrawn_by, withdrawn_report)
                SELECT %s, run_id, rubric_version, check_id, category, status, %s, %s, true,
-                      explanation, model, provenance
+                      explanation, model, provenance,
+                      withdrawn_at, withdrawn_reason, withdrawn_by, withdrawn_report
                FROM findings WHERE version_id = %s AND rubric_version = %s AND check_id = %s
                ON CONFLICT (version_id, rubric_version, check_id) DO NOTHING""",
             (version_id, f.quotes, f.quotes_verified, previous, rubric_version, f.check_id))
