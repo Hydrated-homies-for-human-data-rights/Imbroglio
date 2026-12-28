@@ -60,6 +60,14 @@ def test_training_by_an_ai_supplier_counts():
     assert "A supplier the user connects with their own account does not count" in prompt
 
 
+def test_unsubscribing_from_marketing_is_not_a_tracking_opt_out():
+    """Dec 28, 2026: "you can unsubscribe from our emails" was read as a limited tracking opt-out."""
+    from imbroglio.llm_extract import system_prompt
+    prompt = " ".join(system_prompt(V03).split())
+    assert "Unsubscribing from marketing emails, texts, calls or newsletters is not opting out of tracking" in prompt
+    assert "only marketing emails" not in prompt
+
+
 @pytest.mark.parametrize("answer, headline", [
     ("private_content", "EXTENSIVE"), ("private_content_opt_out", "MODERATE"),
     ("other_data", "MODERATE"), ("other_data_opt_out", "LIMITED"),
