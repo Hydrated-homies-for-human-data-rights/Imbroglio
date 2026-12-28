@@ -78,6 +78,7 @@ SIDE_DOC = {
     "privacy": re.compile(
         r"choices|cent(er|re)|settings|preferences|do[- ]not[- ](sell|share)|opt[- ]?out|cookie|safety|"
         r"supplement|european|\beu\b|\beea\b|\buk\b|california|outside the united states|"
+        r"child|\bkids?\b|health[- ]data|applicant|candidate|recruit|employee|"
         r"for (creators|business|enterprise|developers)", re.I),
     "terms": re.compile(
         r"reward|program|geofilter|seller|developer|\bapi\b|partner|promo|sweepstake|gift|affiliate|"
@@ -101,6 +102,20 @@ SIDE_TITLE = {
         r"lens studio|creative tools|donor|giving fund)\w*[\w\s'’-]{0,25}?\b(terms|agreement|conditions)|"
         r"community guidelines|acceptable use", re.I),
 }
+# Privacy notices for one group of people or one kind of data, not for the
+# site's users in general. Found Dec 28, 2026: disneyplus.com and bbc.com were
+# rated from a children's policy, headspace.com, minecraft.net and cleanfox.io
+# from a consumer health data notice, chipotle.com from one for job applicants.
+SPECIAL_PATH = re.compile(
+    r"child(ren)?s?-(online-)?privacy|privacy-(policy|notice)?-?(for-)?(children|kids)|health-data|"
+    r"(applicant|candidate|recruit(ing|ment)|employee)s?-(privacy|notice)", re.I)
+SPECIAL_TITLE = re.compile(
+    r"child(ren)?[’']?s?[’']? (online )?privacy|health data|"
+    r"(applicant|candidate|recruit(ing|ment)|employee)s?[’']? privacy|"
+    r"privacy (policy|notice|statement) for (children|kids|(job )?applicants|candidates|employees)", re.I)
+# An address or a title that names the main policy itself.
+MAIN_PATH = re.compile(r"/privacy[-_](policy|notice|statement)(\.html?)?/?$", re.I)
+MAIN_TITLE = re.compile(STRONG_TEXT["privacy"].pattern + r"|privacy (and|&) cookies? (policy|notice)", re.I)
 # Articles, not policies (observed: proton.me's privacy link led to a blog post).
 # Help-center "articles" are left out on purpose: airbnb and zendesk-hosted
 # sites keep their real policies there.
@@ -421,6 +436,38 @@ def _is_type(doc_type: str, url: str, text: str) -> bool:
     return bool(mine) and (theirs is None or mine.start() < theirs.start())
 
 
+def _side_title(doc_type: str, url: str, text: str) -> bool:
+    """Does the page's opening name a side document rather than the main one?
+    For privacy, a main policy often mentions the side ones in its first
+    lines, and was thrown out for it (Dec 28, 2026: "Headspace Privacy Policy
+    ... Cookie Policy", "Chipotle's U.S. Privacy Policy, including California
+    privacy rights", bbc.com/pages/privacy-policy opening with a list of
+    updates). So the side name has to come before the page's own, and an
+    address ending in privacy-policy is taken at its word."""
+    head = text[:SIDE_HEAD_CHARS]
+    side = SIDE_TITLE[doc_type].search(head)
+    if not side or doc_type != "privacy":
+        return bool(side)
+    if MAIN_PATH.search(urlparse(url).path):
+        return False
+    main = MAIN_TITLE.search(head)
+    return main is None or side.start() < main.end()
+
+
+def _special_notice(doc_type: str, url: str, text: str) -> bool:
+    """Is this a privacy notice for children, job applicants or health data
+    only? Its address says so, or its title does. The words have to be part
+    of the title: pure.app's main policy opens "Privacy Policy" and then
+    points Washington residents to its health data policy."""
+    if doc_type != "privacy":
+        return False
+    if SPECIAL_PATH.search(urlparse(url).path):
+        return True
+    head = text[:SIDE_HEAD_CHARS]
+    special, plain = SPECIAL_TITLE.search(head), STRONG_TEXT["privacy"].search(head)
+    return bool(special) and (plain is None or special.start() <= plain.start())
+
+
 def _validate(doc_type: str, text: str) -> tuple[bool, str]:
     """Returns (ok, reason). The reason separates a short page from a long
     page that doesn't read like this document type; batch 2's notes lumped
@@ -512,12 +559,16 @@ def locate_document(domain: str, doc_type: str,
                  if v.startswith("hub-link") and r <= 1 + (10 if v.endswith("-external") else 0)
                  and not _same_page(u, url)]
 
-        if ok and len(text) >= SUBSTANTIAL_CHARS and not SIDE_TITLE[doc_type].search(text[:SIDE_HEAD_CHARS]):
+        special = _special_notice(doc_type, url, text)
+        side = _side_title(doc_type, url, text)
+        if ok and not special and not side and len(text) >= SUBSTANTIAL_CHARS:
             log.info("[%s]   got %s chars via %s fetch — looks like a real document",
                      doc_type, f"{len(text):,}", method)
             result.ok, result.text, result.html = True, text, html
             return result
-        if ok and SIDE_TITLE[doc_type].search(text[:SIDE_HEAD_CHARS]):
+        if ok and special:
+            reason = "a notice for children, job applicants or health data, not the main policy"
+        elif ok and side:
             # Real, but about a side program ("Community Geofilter Terms",
             # "PayPal Balance Terms"): never stored as the site's document.
             reason = "about a side program, not the main document"
