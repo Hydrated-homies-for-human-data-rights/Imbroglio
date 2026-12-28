@@ -52,7 +52,8 @@ the precise wording the model answers against, and the "How we score" page keeps
 | `honors_gpc` | User rights | says it ignores Global Privacy Control (info) | The browser opt-out several state laws require businesses to honor |
 
 **Carried in from v0.3:** lenient evidence matching and v0.3's wider evidence words, "as long as necessary"
-retention as info, and v0.3's guidance for opt-outs and AI training. Location words stay out of sensitive
+retention as info, and v0.3's guidance for opt-outs and AI training. One line of that stays in v0.3: that training by an
+AI supplier counts. Here `shares_with_ai_providers` asks about it (`may_train`). Location words stay out of sensitive
 data's list, since `precise_location` asks about them.
 
 **Terms of service** (added Nov 14, after a test user asked about Steam's Subscriber Agreement):

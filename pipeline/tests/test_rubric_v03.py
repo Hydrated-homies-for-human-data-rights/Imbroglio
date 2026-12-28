@@ -51,6 +51,15 @@ def test_misread_no_answers_have_guidance_the_model_sees(version, check_id, rule
     assert rule in guidance
     assert rule in " ".join(system_prompt(rubric).split())
 
+
+def test_training_by_an_ai_supplier_counts():
+    """Dec 28, 2026: careerscrossroad.com lets Google train on what it sends."""
+    from imbroglio.llm_extract import system_prompt
+    prompt = " ".join(system_prompt(V03).split())
+    assert "Count training by the company and by any AI supplier it sends" in prompt
+    assert "A supplier the user connects with their own account does not count" in prompt
+
+
 @pytest.mark.parametrize("answer, headline", [
     ("private_content", "EXTENSIVE"), ("private_content_opt_out", "MODERATE"),
     ("other_data", "MODERATE"), ("other_data_opt_out", "LIMITED"),

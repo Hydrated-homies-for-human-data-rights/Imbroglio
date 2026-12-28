@@ -323,6 +323,7 @@ Same 14 questions. The changes come from the first two production reports, on 56
 | AI training "yes" cost 72 sites 42 points, most of the EXTENSIVE ones, whatever was trained on | Split by what is trained on: private content or AI chats is high (medium with an opt-out); public content or usage data is medium (informational with an opt-out) |
 | Opt-out "limited" on 158 sites, often for not honoring Do Not Track | Guidance: ignoring Do Not Track alone is neither `no` nor `limited` |
 | The report shows the rubric's wording | Every answer has a plain line in the reader's words |
+| One sentence about Google training on the text a site sends it got three different answers (careerscrossroad.com, added Dec 28) | Guidance: training by an AI supplier the company sends users' data to counts like its own. A supplier the user connects with their own account doesn't |
 | With vague retention informational, 224 of 565 sites came out LIMITED, most of them for sharing with advertisers alone | Scorer s3: any medium concern makes a site MODERATE (s2 needed two), and LIMITED scores 90 to 100, MODERATE 60 to 89 |
 
 Scorer s3 is v0.3's own: v0.3.yaml names it (`scorer: s3`), so v0.2 keeps s2 and the live ratings
