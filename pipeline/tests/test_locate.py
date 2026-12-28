@@ -343,3 +343,70 @@ def test_a_page_too_long_to_be_one_policy_is_not_a_document():
     ok, reason = locate._validate("privacy", text)
     assert not ok and reason.startswith("too long")
     assert locate._validate("privacy", text[:50_000])[0]
+
+
+# Notices for one group of people or one kind of data (Dec 28, 2026: six live
+# sites were rated from one instead of their main privacy policy).
+
+@pytest.mark.parametrize("url, opening", [
+    ("https://privacy.x.com/en/for-parents/childrens-online-privacy-policy/", "We offer apps directed to children."),
+    ("https://x.co.uk/legal", "X Children\u2019s Privacy Policy for Under 13s"),
+    ("https://x.com/consumer-health-data", "Consumer Health Data Privacy Policy"),
+    ("https://x.com/legal", "November 18, 2026\nThis Consumer Health Data Privacy Notice supplements our policy"),
+    ("https://x.com/recruiting-notice", "X Applicant Privacy Notice"),
+    ("https://x.com/legal", "Privacy Notice for Job Applicants"),
+])
+def test_special_privacy_notices_are_not_the_main_policy(url, opening):
+    assert locate._special_notice("privacy", url, opening)
+    assert not locate._special_notice("terms", url, opening)
+
+
+@pytest.mark.parametrize("url, opening", [
+    ("https://pure.app/content/en/privacy", "PURE\u2019S PRIVACY POLICY\nIf you live in Washington, please see our\n"
+                                            "Consumer Health Data Privacy Policy"),
+    ("https://pbskids.org/privacy", "Privacy Policy\nFor Families Visiting PBS KIDS:"),
+    ("https://careerscrossroad.com/pages/privacy.html", "This Privacy Policy governs the manner in which we collect"),
+    ("https://x.com/privacy", "Privacy Policy. This policy covers how we handle children\u2019s privacy."),
+])
+def test_main_policies_that_mention_them_still_count(url, opening):
+    assert not locate._special_notice("privacy", url, opening)
+
+
+def test_special_notices_are_tried_after_the_main_policy():
+    main = locate.rank("privacy", "https://x.com/privacy", "link-text", "Privacy")
+    for url, text in (("https://x.com/consumer-health-data", "Consumer Health Data Privacy Policy"),
+                      ("https://x.com/childrens-privacy", "Children\u2019s Privacy Policy"),
+                      ("https://x.com/recruiting-notice", "Applicant Privacy Notice")):
+        assert locate.rank("privacy", url, "link-text", text) > main
+
+
+@pytest.mark.parametrize("url, opening, side", [
+    ("https://x.com/legal/p", "X Privacy Policy\n| PRIVACY LINKS Cookie Policy |", False),
+    ("https://x.com/legal/p", "X\u2019S U.S. PRIVACY POLICY, INCLUDING CALIFORNIA PRIVACY RIGHTS", False),
+    ("https://x.com/pages/privacy-policy", "Page updated: August 2026\nSee: Privacy Settings and Opt-outs", False),
+    ("https://x.com/legal/p", "California Privacy Notice\nThis adds to our Privacy Policy", True),
+    ("https://x.com/legal/p", "Cookie Policy\nSee also our Privacy Policy", True),
+    ("https://x.com/legal/p", "Privacy Policy Supplement", True),
+    ("https://x.com/legal/p", "Privacy Notice for Creators", True),
+    ("https://x.com/privacy", "Privacy Center\nLearn about our data practices", True),
+])
+def test_a_main_policy_that_mentions_side_documents_is_kept(url, opening, side):
+    assert locate._side_title("privacy", url, opening) is side
+
+
+def test_the_main_policy_wins_over_a_health_notice_linked_first(web):
+    pages, _ = web
+    pages["https://headspace.com"] = page('<a href="/consumer-health-data">Consumer Health Data Privacy Policy</a>'
+                                          '<a href="/privacy-policy">Privacy Policy</a>')
+    pages["https://headspace.com/consumer-health-data"] = page("Consumer Health Data " + POLICY)
+    pages["https://headspace.com/privacy-policy"] = page("Headspace Privacy Policy. Cookie Policy. " + POLICY)
+    assert locate.locate_all("headspace.com", use_playwright=False)["privacy"].url == \
+        "https://headspace.com/privacy-policy"
+
+
+def test_only_a_special_notice_means_no_policy_found(web):
+    pages, _ = web
+    pages["https://x.com"] = page('<a href="/recruiting-notice">Applicant Privacy Notice</a>')
+    pages["https://x.com/recruiting-notice"] = page("Applicant " + POLICY)
+    found = locate.locate_all("x.com", use_playwright=False)["privacy"]
+    assert not found.ok and "job applicants" in " ".join(found.notes)
