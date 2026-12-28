@@ -217,6 +217,9 @@ checks:
     category: ai_training
     question: Does the company use users' data or content to train AI or machine-learning models, and which data?
     evidence: ["train", "machine learning", "artificial intelligence", " ai ", " ai,", "ai model", "model", "generative", "llm", "language model", "learning"]
+    # Dec 28, 2026: training by an AI supplier counts too (careerscrossroad.com:
+    # three readings of one sentence about Google gave three answers). v1.0 asks
+    # about suppliers in a question of their own (shares_with_ai_providers).
     guidance: >
       Only training or improving AI or machine-learning models counts
       (including "improve our models" and training on user content). Using
@@ -224,15 +227,17 @@ checks:
       training. A license to user content, or permission to use it to
       "develop" or "improve the service", is not training on its own: the
       document has to say the data or content is used for AI or
-      machine-learning models. Count only the company's own use of this
-      service's users' data; another company's policy quoted or linked by the
-      document does not count. Private content means messages, private files,
-      private posts, voice or video recordings, or conversations with an AI
-      feature; everything else (public posts, usage and device data) is other
-      data. Answer `private_content` if private content is used, even if other
-      data is too. Add `_opt_out` when the document says users can turn the
-      training off. If training happens only with explicit opt-in consent,
-      answer `opt_in`.
+      machine-learning models. Count training by the company and by any AI
+      supplier it sends this service's users' data or content to (for example
+      "our AI provider may use what you upload to improve its models"). A
+      supplier the user connects with their own account does not count, and
+      neither does another company's policy quoted or linked by the document.
+      Private content means messages, private files, private posts, voice or
+      video recordings, or conversations with an AI feature; everything else
+      (public posts, usage and device data) is other data. Answer
+      `private_content` if private content is used, even if other data is too.
+      Add `_opt_out` when the document says users can turn the training off.
+      If training happens only with explicit opt-in consent, answer `opt_in`.
     statuses:
       private_content: {exposure: 2, concern: high, meaning: "Users' private content or AI conversations are used to train AI models", plain: "They can use your private content, like messages, files or AI chats, to train AI."}
       private_content_opt_out: {exposure: 1, concern: medium, meaning: "Private content is used to train AI models unless the user opts out", plain: "They can use your private content to train AI unless you opt out."}
