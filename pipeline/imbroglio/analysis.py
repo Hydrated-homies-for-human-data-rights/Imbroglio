@@ -8,7 +8,9 @@ preference, cheapest first:
   1. already analyzed with this rubric -> nothing to do
   2. identical text already analyzed for another site (same content hash)
      -> copy those findings, no LLM call (design goal 6, M3)
-  3. otherwise one LLM extraction call, if the daily budget allows
+  3. otherwise one LLM extraction call, if the daily budget allows, and a
+     second one when it changes an answer the text gives no reason to change
+     (settle_flips)
 
 Every call is recorded in extraction_runs; findings and scores are written in
 the same transaction so a scorecard is never half-updated. The row is written
@@ -26,9 +28,9 @@ from itertools import islice
 import psycopg
 
 from . import SERVER_ONLY, scorer
-from .llm_extract import Extraction, extract
-from .rubric import load
-from .verify import lost_passages
+from .llm_extract import Extraction, Finding, check_findings, extract
+from .rubric import NOT_DISCLOSED, load
+from .verify import lost_passages, verify_quotes
 
 log = logging.getLogger("imbroglio")
 
@@ -197,13 +199,136 @@ def _held(conn, version_id: int) -> bool:
     return bool(row and row[0])
 
 
+# --- answers that change when the text behind them didn't -----------------------
+#
+# Two readings of the same text agree on 88% of answers, so reading a changed
+# policy again also changes answers about parts nobody edited (Dec 24, 2026:
+# 69 answers in 76 documents). Such a change needs a second reading that agrees.
+
+SECOND_READING = os.environ.get("SECOND_READING", "1") == "1"  # 0 turns it off
+
+
+def _previous_reading(conn, version_id: int, rubric_version: str) -> tuple[int, str] | None:
+    """(version, text) of the same document's newest rated version before this one."""
+    return conn.execute(
+        """SELECT v.id, v.normalized_text
+           FROM document_versions me JOIN documents d ON d.id = me.document_id
+           JOIN document_versions v ON v.document_id = d.id AND v.id <> me.id
+           WHERE me.id = %s AND v.fetched_at <= me.fetched_at
+             AND v.fetched_at >= coalesce(d.valid_from, '-infinity'::timestamptz)
+             AND EXISTS (SELECT 1 FROM findings f WHERE f.version_id = v.id AND f.rubric_version = %s)
+           ORDER BY v.fetched_at DESC, v.id DESC LIMIT 1""",
+        (version_id, rubric_version)).fetchone()
+
+
+def _standing_answers(conn, previous: int, old: str, new: str, rubric) -> dict[str, Finding]:
+    """The previous version's answers that hold for the new text as well as
+    they did for the old: every quote is still there, checked by the same
+    rules as a fresh answer. "Not disclosed" has no quote, so it stands until
+    unexplained_flips looks at what the new answer quotes. An answer a person
+    withdrew, or that never verified, doesn't stand."""
+    rows = conn.execute(
+        """SELECT check_id, status, quotes, explanation FROM findings
+           WHERE version_id = %s AND rubric_version = %s AND verified AND withdrawn_at IS NULL""",
+        (previous, rubric.version)).fetchall()
+    raw = [{"check_id": c, "status": s, "quotes": q or [], "explanation": e or ""} for c, s, q, e in rows]
+    asked = {r[0] for r in rows}
+    return {f.check_id: f for f in check_findings(rubric, raw, new)
+            if f.check_id in asked and f.verified and all(f.quotes_verified)
+            and not lost_passages(f.quotes, old, new)}
+
+
+def unexplained_flips(standing: dict[str, Finding], findings: list[Finding], old: str,
+                      new: str) -> list[str]:
+    """Checks whose answer changed although the text gives no reason to: the
+    old answer's quotes are all still there or, where the old answer was "not
+    disclosed", what the new one quotes was already in the old text."""
+    flips = []
+    for f in findings:
+        before = standing.get(f.check_id)
+        if before is None or (f.verified and f.status == before.status):
+            continue
+        if before.status == NOT_DISCLOSED:
+            quotes = [q for q, ok in zip(f.quotes, f.quotes_verified) if ok]
+            if not f.verified or not all(verify_quotes(quotes, old)) or lost_passages(quotes, new, old):
+                continue
+        flips.append(f.check_id)
+    return flips
+
+
+def _keep_answers(conn, previous: int, version_id: int, rubric_version: str,
+                  kept: list[Finding]) -> None:
+    """Store the previous version's answers for this one. Model, run and
+    provenance stay those of the reading that gave the answer; the quotes were
+    checked against this version's text."""
+    for f in kept:
+        conn.execute(
+            """INSERT INTO findings (version_id, run_id, rubric_version, check_id, category, status,
+                                     quotes, quotes_verified, verified, explanation, model, provenance)
+               SELECT %s, run_id, rubric_version, check_id, category, status, %s, %s, true,
+                      explanation, model, provenance
+               FROM findings WHERE version_id = %s AND rubric_version = %s AND check_id = %s
+               ON CONFLICT (version_id, rubric_version, check_id) DO NOTHING""",
+            (version_id, f.quotes, f.quotes_verified, previous, rubric_version, f.check_id))
+
+
+def settle_flips(conn, version_id: int, text: str, rubric, model: str, first: Extraction,
+                 cancel=None) -> tuple[int, list[Finding]] | None:
+    """Decide the answers `first` changed for no reason in the text: read the
+    document once more, and let a change through only if both readings give
+    the same verified answer. Returns (previous version, its answers to keep),
+    or None when there is nothing to keep.
+
+    A second reading that can't be had (budget, API error, job given up)
+    confirms nothing, so the old answers stay: they were read from words that
+    are still in the policy. Where the first reading gave the old answer and
+    only its quote failed, the old quote is used without paying for a call."""
+    previous = _previous_reading(conn, version_id, rubric.version)
+    if previous is None:
+        return None
+    previous_id, old = previous
+    standing = _standing_answers(conn, previous_id, old, text, rubric)
+    flips = unexplained_flips(standing, first.findings, old, text)
+    if not flips:
+        return None
+    answers = {f.check_id: f for f in first.findings}
+    # an unverified answer is never shown, so a second one like it can't confirm it
+    open_ = [c for c in flips if answers[c].verified]
+    second: dict[str, Finding] = {}
+    if open_ and not (cancel is not None and cancel.is_set()):
+        run_id, _ = _reserve(conn, version_id, rubric.version, model)   # commits the first run's cost
+        if run_id is None:
+            log.info("analysis: no budget for a second reading of version %d", version_id, extra=SERVER_ONLY)
+        else:
+            log.info("analysis: some answers changed though their text didn't, reading it once more")
+            try:
+                ex = _extract_reserved(conn, run_id, text, rubric, model)
+            except Exception:
+                # the first reading is paid for and good: don't lose it to this one
+                log.exception("analysis: second reading of version %s crashed", version_id, extra=SERVER_ONLY)
+            else:
+                _record_run(conn, run_id, ex)
+                if ex.status == "ok":
+                    second = {f.check_id: f for f in ex.findings if f.verified}
+    confirmed = [c for c in open_ if c in second and second[c].status == answers[c].status]
+    for c in flips:
+        log.info("analysis: version %d %s: %s, then %s, second reading %s: %s", version_id, c,
+                 standing[c].status, answers[c].status, second[c].status if c in second else "none",
+                 "changed" if c in confirmed else "kept", extra=SERVER_ONLY)
+    kept = [standing[c] for c in flips if c not in confirmed]
+    return (previous_id, kept) if kept else None
+
+
 def ensure_analyzed(conn: psycopg.Connection, version_id: int, *, force: bool = False,
                     model: str | None = None, rubric_version: str | None = None,
                     cancel=None) -> str:
     """Returns what happened: done-already | reused | analyzed | held | skipped:<why> | failed:<why>.
 
     `cancel` (a threading.Event) is the worker's way to stop a job it gave
-    up on: once set, no new model call starts."""
+    up on: once set, no new model call starts.
+
+    A newer version of a rated document may take a second call (settle_flips).
+    `force` skips that: someone asked for this reading as it comes."""
     rubric_version = rubric_version or RUBRIC_VERSION
     # A held document is the wrong page: rating it would only cost money and
     # put a wrong rating in the database. Checked before anything, force too.
@@ -245,10 +370,18 @@ def ensure_analyzed(conn: psycopg.Connection, version_id: int, *, force: bool = 
         log.info("analysis: extraction %s for version %d (%s)", ex.status, version_id, ex.error,
                  extra=SERVER_ONLY)
         return f"failed:{ex.status}"
+    kept: list[Finding] = []
+    if SECOND_READING and not force:
+        settled = settle_flips(conn, version_id, text, rubric, model, ex, cancel)
+        if settled is not None:
+            previous_id, kept = settled
+            keep = {f.check_id for f in kept}
+            ex.findings = [f for f in ex.findings if f.check_id not in keep]
+            _keep_answers(conn, previous_id, version_id, rubric_version, kept)
     _store(conn, version_id, rubric_version, ex, run_id)
     tiers = _write_scores(conn, version_id, rubric_version)
     conn.commit()
-    verified = sum(f.verified and f.status != "not_disclosed" for f in ex.findings)
+    verified = sum(f.verified and f.status != NOT_DISCLOSED for f in [*ex.findings, *kept])
     log.info("analysis: %d verified findings, headline %s", verified, scorer.headline(tiers))
     log.info("analysis: version %d cost $%.3f", version_id, ex.cost_usd, extra=SERVER_ONLY)
     return "analyzed"
@@ -470,8 +603,6 @@ def rebase(conn: psycopg.Connection, version_id: int, from_version: str, to_vers
     evidence terms), then the document is re-scored. Valid when the new
     rubric keeps the same checks and statuses (calibration changes);
     question changes need a fresh extraction instead."""
-    from .llm_extract import check_findings
-
     if _has_findings(conn, version_id, to_version):
         return "done-already"
     rows = conn.execute(

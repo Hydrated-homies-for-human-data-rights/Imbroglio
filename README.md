@@ -276,6 +276,7 @@ push to `main`:
 | `EXTRACTION_DAILY_BUDGET_USD` | LLM spend allowed per 24 hours, default 5 (worker) |
 | `BACKLOG_BUDGET_SHARE` | Share of that budget the hourly pass may spend on stored documents still waiting for analysis and on changed ones, default 0.5 (worker) |
 | `REREAD_CHANGED` | `0` stops the hourly pass from reading a rated document again when its new version lost a sentence the rating quotes (default `1`) (worker) |
+| `SECOND_READING` | `0` stops the second model call that a re-read needs before it may change an answer whose text didn't change (default `1`) (worker, and CLI runs) |
 | `JOB_TIME_LIMIT` | Seconds one request may run, crawl and analysis together, before it is marked failed (default 600) (worker) |
 | `RECHECK_DAYS` | How often each stored document is fetched again to look for changes, in days (default 7; 30 for monthly; 0 turns it off). Detect-only, no model calls. Set the same value on both services: the worker schedules the rechecks, and the web service's health watch uses it to tell overdue documents from a quiet day |
 | `RECHECK_BATCH` | Documents rechecked per hourly pass, one at a time (default 100) (worker) |
