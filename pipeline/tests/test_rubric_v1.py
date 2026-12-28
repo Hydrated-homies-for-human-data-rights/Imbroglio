@@ -105,7 +105,14 @@ def test_v03_calibration_carried_into_v1():
     v03 = load("v0.3")
     assert V1.check("retention_period").statuses["vague"].concern == "info"
     assert V1.check("opt_out_of_tracking").guidance == v03.check("opt_out_of_tracking").guidance
-    assert V1.check("trains_ai_on_user_data").guidance == v03.check("trains_ai_on_user_data").guidance
+    # v0.3 counts training by an AI supplier here; v1.0 has its own question for it
+    theirs = v03.check("trains_ai_on_user_data").guidance
+    assert "any AI supplier" in " ".join(theirs.split())
+    assert "supplier" not in V1.check("trains_ai_on_user_data").guidance
+    assert "may_train" in V1.check("shares_with_ai_providers").statuses
+    for part in ("Only training or improving AI", "Private content means messages"):
+        assert part in " ".join(theirs.split()) and part in " ".join(
+            V1.check("trains_ai_on_user_data").guidance.split())
     for c in v03.checks:     # every v0.3 evidence word, except location words that moved to precise_location
         missing = set(c.evidence) - set(V1.check(c.id).evidence)
         assert missing <= ({"location", "precise", "coordinates", "latitude", "geolocat", "gps"}
