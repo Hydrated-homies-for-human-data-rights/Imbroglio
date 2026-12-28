@@ -275,9 +275,11 @@ checks:
       responding to browser "Do Not Track" signals says nothing about other ways
       to opt out, so it is neither `no` nor `limited` on its own: answer from
       what the document says about opting out otherwise, or `not_disclosed` if
-      it says nothing more. `limited` means the opt-out the document describes
-      is narrow (for example only marketing emails) or only for residents of
-      some places.
+      it says nothing more. `limited` means the opt-out covers only some
+      tracking, advertising or sharing (for example one ad partner), or is only
+      for residents of some places. Unsubscribing from marketing emails, texts,
+      calls or newsletters is not opting out of tracking: if that is all the
+      document offers, answer `not_disclosed`.
     statuses:
       "yes": {exposure: 0, meaning: "An opt-out is offered to users", plain: "You can opt out of tracking or targeted ads."}
       limited: {exposure: 1, concern: medium, meaning: "An opt-out exists but is narrow or only for some users", plain: "You can opt out of some tracking, or only in some places."}
