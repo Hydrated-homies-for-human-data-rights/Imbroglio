@@ -285,4 +285,12 @@ def test_lookup_carries_when_a_policy_last_changed(conn):
     db.insert_change_event(conn, doc_id, old_version, new_version)
     conn.commit()
     entry = next(s for s in client.get(f"/v1/lookup/{h[:5]}").json()["sites"] if s["hash"] == h)
+    assert entry["changed_at"] is None      # not compared yet: it may be nothing
+    conn.execute("UPDATE change_events SET kind = 'nothing said'")
+    conn.commit()
+    entry = next(s for s in client.get(f"/v1/lookup/{h[:5]}").json()["sites"] if s["hash"] == h)
+    assert entry["changed_at"] is None      # a new date or menu is no reason to alert anyone
+    conn.execute("UPDATE change_events SET kind = 'changed'")
+    conn.commit()
+    entry = next(s for s in client.get(f"/v1/lookup/{h[:5]}").json()["sites"] if s["hash"] == h)
     assert entry["changed_at"] is not None

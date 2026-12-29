@@ -47,6 +47,9 @@ Working:
     follow it (per-client rate limits and a daily cap)
   - `POST /v1/reports`: report a wrong rating, quote, or document (rate limited)
   - `GET /v1/sites`, `GET /v1/recent`: every rated site, and the latest ones
+  - `GET /v1/changes`, `GET /v1/sites/{domain}/changes`: the sentences each
+    policy added, took out or reworded, and the ratings that moved with them
+    (`changes.py` compares the stored copies; no model calls)
   - `GET /v1/health`: queue, worker, recheck and budget numbers for the
     health watch (`.github/workflows/health.yml`), counts only
   - `GET /v1/lookup/{prefix}`: look a site up by a prefix of `sha256(domain)`,

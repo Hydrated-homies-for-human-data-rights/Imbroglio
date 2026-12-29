@@ -287,6 +287,29 @@ def _backlog_loop() -> None:
         _stop.wait(BACKLOG_TICK_SECONDS)
 
 
+CHANGES_TICK_SECONDS = 600.0
+CHANGES_FIRST_DELAY = 30.0
+
+
+def _changes_loop() -> None:
+    """Every ten minutes, work out what newly found changes said
+    (changelog.refresh), for the What changed page and the extension's
+    alerts. No model calls. Worker service only."""
+    from . import changelog
+
+    _stop.wait(CHANGES_FIRST_DELAY)
+    while not _stop.is_set():
+        try:
+            conn = db.connect()
+            try:
+                changelog.refresh(conn, _stop)
+            finally:
+                conn.close()
+        except Exception:
+            log.exception("change log pass failed (database unreachable?)")
+        _stop.wait(CHANGES_TICK_SECONDS)
+
+
 def start_threads(n: int) -> list[threading.Thread]:
     """Start n worker threads (daemon). Used by the CLI and by the web app's
     embedded mode."""
@@ -318,6 +341,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, lambda *_: _stop.set())
     threads = start_threads(args.concurrency)
     threading.Thread(target=_backlog_loop, daemon=True, name="backlog").start()
+    threading.Thread(target=_changes_loop, daemon=True, name="changes").start()
     from .recheck import RECHECK_DAYS
     if RECHECK_DAYS > 0:
         threading.Thread(target=_recheck_loop, daemon=True, name="recheck").start()
