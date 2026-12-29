@@ -127,7 +127,7 @@ def catalogue(conn, rubric_version: str) -> list[Entry]:
                            FILTER (WHERE d.doc_type IS NOT NULL), '{}'),
                   (SELECT max(c.detected_at) FROM change_events c
                    JOIN documents d2 ON d2.id = c.document_id
-                   WHERE d2.service_id = s.id AND d2.held_reason IS NULL)
+                   WHERE d2.service_id = s.id AND d2.held_reason IS NULL AND c.kind = 'changed')
            FROM services s LEFT JOIN documents d ON d.service_id = s.id AND d.held_reason IS NULL
            GROUP BY s.id, s.domain, s.name
            HAVING count(d.id) > 0""").fetchall()
