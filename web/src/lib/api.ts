@@ -139,6 +139,24 @@ export type SearchHit = SearchResult & {
 
 export type SearchResponse = { query: string; results: SearchHit[]; can_request: string | null }
 
+export type ChangeTopic = "ai" | "selling" | "ads" | "sensitive" | "keeping" | "court" | "money"
+// One sentence that changed. `old` is null when it is new, `new` when it was cut.
+export type ChangeEdit = { old: string | null; new: string | null; topics: ChangeTopic[] }
+export type PolicyChange = {
+  id: number
+  domains: string[] // more than one when they share the document
+  type: DocType
+  url: string
+  found_at: string
+  topics: ChangeTopic[]
+  sentences: number // how many sentences changed in all; `edits` holds the first few
+  rating: { was: { tier: Tier; score: number }; now: { tier: Tier; score: number } } | null
+  answers: { question: string; was: string | null; now: string | null }[]
+  weight: number
+  edits: ChangeEdit[]
+}
+export type Changes = { since: string | null; sites: number; differed: number; changes: PolicyChange[] }
+
 export type LearnTopic = {
   check_id: string
   category: string
@@ -242,6 +260,9 @@ export const getSite = (domain: string) => get<Site>(`/v1/sites/${encodeURICompo
 export const search = (q: string) => get<SearchResponse>(`/v1/search?q=${encodeURIComponent(q)}&limit=25`)
 export const getRecent = (limit = 10) => get<{ sites: SearchResult[] }>(`/v1/recent?limit=${limit}`)
 export const getSites = () => get<{ count: number; sites: SearchResult[] }>("/v1/sites")
+export const getChanges = () => get<Changes>("/v1/changes")
+export const getSiteChanges = (domain: string) =>
+  get<{ changes: PolicyChange[] }>(`/v1/sites/${encodeURIComponent(domain)}/changes`)
 export const getLearn = () => get<Learn>("/v1/learn")
 export const getRubric = () => get<RubricInfo>("/v1/rubric")
 export const getRequest = (id: string) => get<AnalysisRequest>(`/v1/requests/${encodeURIComponent(id)}`)

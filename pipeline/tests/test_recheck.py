@@ -5,7 +5,7 @@ import requests
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from imbroglio import analysis, db, recheck
+from imbroglio import analysis, changelog, db, recheck
 from imbroglio.api import router
 from imbroglio.normalize import content_hash, normalize
 from imbroglio.rubric import load
@@ -183,6 +183,7 @@ def test_a_detected_change_keeps_the_site_rated_until_the_new_text_is_rated(conn
     new = recheck.check_one(conn, _row(conn, did), requests.Session()).version_id
 
     assert "rated.example" in db.site_findings(conn, "v0.3")
+    changelog.refresh(conn)
     card = _client.get("/v1/sites/rated.example").json()
     assert card["scorecard"] is not None
     assert card["documents"][0]["version_id"] == vid            # the version we rated

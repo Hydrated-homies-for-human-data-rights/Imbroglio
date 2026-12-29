@@ -8,6 +8,8 @@ fetches a website or runs a model.
     POST /v1/requests           ask for a site to be analyzed (rate limited)
     GET  /v1/requests/{id}      follow an analysis while it runs
     GET  /v1/lookup/{prefix}    privacy-preserving lookup by hash prefix
+    GET  /v1/changes            what policies changed, sentence by sentence
+    GET  /v1/sites/{domain}/changes   the same for one site
     GET  /v1/search?q=          find sites by name or domain, typos allowed
     GET  /v1/learn              what users can do about each kind of finding
     GET  /v1/rubric             the published rubric and scoring rules
@@ -294,7 +296,7 @@ def _documents(conn, domain: str) -> list[Document]:
         f"""SELECT d.doc_type, d.url, d.discovered_via, v.fetch_method, v.id, v.content_hash,
                   length(v.normalized_text), v.fetched_at,
                   (SELECT count(*) FROM document_versions v2 WHERE v2.document_id = d.id),
-                  (SELECT count(*) FROM change_events c WHERE c.document_id = d.id),
+                  (SELECT count(*) FROM change_events c WHERE c.document_id = d.id AND c.kind = 'changed'),
                   greatest((SELECT max(v3.fetched_at) FROM document_versions v3
                             WHERE v3.document_id = d.id),
                            (SELECT max(k.checked_at) FROM document_checks k
@@ -872,7 +874,8 @@ def lookup(prefix: str, request: Request, response: Response):
         rows = conn.execute(
             """SELECT s.domain_hash, array_agg(DISTINCT d.doc_type ORDER BY d.doc_type),
                       max(v.fetched_at),
-                      max((SELECT max(c.detected_at) FROM change_events c WHERE c.document_id = d.id))
+                      max((SELECT max(c.detected_at) FROM change_events c
+                           WHERE c.document_id = d.id AND c.kind = 'changed'))
                FROM services s
                JOIN documents d ON d.service_id = s.id AND d.held_reason IS NULL
                JOIN document_versions v ON v.document_id = d.id
@@ -891,6 +894,106 @@ def lookup(prefix: str, request: Request, response: Response):
                                                      links=_site_links(links.get(h, [])),
                                                      changed_at=changed)
                                          for h, docs, t, changed in rows])
+
+
+# --- changes: what policies used to say ------------------------------------------
+
+Topic = Literal["ai", "selling", "ads", "sensitive", "keeping", "court", "money"]
+
+
+class ChangedSentence(BaseModel):
+    old: str | None = Field(description="Null when the sentence is new")
+    new: str | None = Field(description="Null when the sentence was taken out")
+    topics: list[Topic]
+
+
+class RatingAt(BaseModel):
+    tier: Literal["LIMITED", "MODERATE", "EXTENSIVE", "SEVERE", "NOT_DISCLOSED", "UNCLEAR"]
+    score: int
+
+
+class RatingMove(BaseModel):
+    was: RatingAt = Field(description="Today's reading with the answers this change moved put back")
+    now: RatingAt
+
+
+class ChangedAnswer(BaseModel):
+    question: str
+    was: str | None = Field(description="Null when the document didn't say")
+    now: str | None
+
+
+class PolicyChange(BaseModel):
+    id: int
+    domains: list[str] = Field(description="More than one when sites share the document")
+    type: Literal["privacy", "terms"]
+    url: str
+    found_at: datetime = Field(description="When we found it; the site may have made the change earlier")
+    topics: list[Topic] = Field(description="What the changed words are about, most common first")
+    sentences: int = Field(description="How many sentences changed; `edits` holds the most telling ones")
+    rating: RatingMove | None = Field(description="When the changed wording moved the site's rating")
+    answers: list[ChangedAnswer] = Field(description="Answers whose quoted evidence is in a changed sentence")
+    weight: float = Field(description="How telling the first sentence is, for ordering")
+    edits: list[ChangedSentence]
+
+
+class ChangesResponse(BaseModel):
+    since: datetime | None = Field(description="When the first change was found")
+    sites: int
+    differed: int = Field(description="Times a stored document came back different at all. Those where no "
+                                      "whole sentence was added, cut or reworded are not listed")
+    changes: list[PolicyChange]
+
+
+class SiteChanges(BaseModel):
+    changes: list[PolicyChange]
+
+
+SITE_EDITS = 12     # sentences per change on a site's own history
+
+
+@router.get("/changes", response_model=ChangesResponse, responses={503: {"model": ApiError}},
+            summary="Policy changes on every site, newest first")
+def list_changes(response: Response):
+    """The sentences sites added, took out or reworded, compared with the copy
+    we kept. Everything quoted is the documents' own text; no model is
+    involved. Rebuilt every half hour."""
+    from . import changelog
+    from .analysis import RUBRIC_VERSION
+
+    try:
+        conn = db.connect()
+    except Exception:
+        return JSONResponse({"error": "database unavailable"}, status_code=503)
+    try:
+        found = changelog.everything(conn, RUBRIC_VERSION)
+    finally:
+        conn.close()
+    response.headers["Cache-Control"] = "private, max-age=300"
+    return ChangesResponse(**found)
+
+
+@router.get("/sites/{domain}/changes", response_model=SiteChanges,
+            responses={400: {"model": ApiError}, 503: {"model": ApiError}},
+            summary="How one site's documents changed, newest first")
+def site_changes(domain: str, response: Response):
+    """An empty list for a site that never changed, or that we don't know."""
+    from . import changelog
+    from .analysis import RUBRIC_VERSION
+
+    clean = clean_domain(domain)
+    if not clean:
+        return JSONResponse({"error": "not a valid domain"}, status_code=400)
+    try:
+        conn = db.connect()
+    except Exception:
+        return JSONResponse({"error": "database unavailable"}, status_code=503)
+    try:
+        found = changelog.listing(conn, RUBRIC_VERSION, domain=clean, show=SITE_EDITS)
+    finally:
+        conn.close()
+    response.headers["Cache-Control"] = "private, max-age=60"
+    return SiteChanges(changes=found)
 
 
 # --- learn: what users can do --------------------------------------------------
