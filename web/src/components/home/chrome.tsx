@@ -30,6 +30,7 @@ const NAV = [
   { href: "/how-we-score", label: "How we score" },
   { href: "/learn", label: "What you can do" },
   { href: "/sites", label: "Every site" },
+  { href: "/changes", label: "What changed" },
   { href: "/research", label: "The research" },
   { href: "/about", label: "About" },
 ]
@@ -118,6 +119,7 @@ export function BottomBar() {
             <Link href="/how-we-score">How we score</Link>
             <Link href="/learn">What you can do</Link>
             <Link href="/sites">Every site</Link>
+            <Link href="/changes">What changed</Link>
             <Link href="/research">The research</Link>
             <Link href="/extension">Extension</Link>
             <Link href="/companies">For companies</Link>

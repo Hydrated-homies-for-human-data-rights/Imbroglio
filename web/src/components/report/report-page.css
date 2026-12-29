@@ -488,7 +488,8 @@
   padding: 24px 0;
   border-bottom: 1px solid var(--rule);
 }
-.rep .hist h2 {
+.rep .hist h3 {
+  margin: 0;
   font-size: 22px;
 }
 .rep .hist-when {

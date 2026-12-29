@@ -3,8 +3,11 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import { Suspense, cache } from "react"
 import SiteFrame from "@/components/report/SiteFrame"
-import { getSite } from "@/lib/api"
+import Marked from "@/components/changes/Marked"
+import RatingMove from "@/components/changes/RatingMove"
+import { getSite, getSiteChanges, type PolicyChange } from "@/lib/api"
 import { cleanDomain, shortDate } from "@/lib/format"
+import "@/components/changes/changes.css"
 
 // One fetch per request, shared by the page and its metadata.
 const loadSite = cache(getSite)
@@ -34,9 +37,62 @@ export async function generateMetadata({ params }: PageProps<"/site/[domain]/his
   }
 }
 
-// A timeline of what each change said needs a per-change API (which rating
-// moved, before/after quotes) that doesn't exist yet. Until it does, this page
-// says plainly what we keep.
+const FIRST = 4 // sentences shown before "Show more"
+
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+
+function Edits({ edits }: { edits: PolicyChange["edits"] }) {
+  return (
+    <ul className="tl-edits serif">
+      {edits.map((e, i) => (
+        <li key={i}>
+          <Marked edit={e} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Change({ c }: { c: PolicyChange }) {
+  const more = c.edits.slice(FIRST)
+  const left = c.sentences - c.edits.length
+  const answers = c.answers.filter((a) => a.was && a.now)
+  return (
+    <li>
+      <h2>{longDate(c.found_at)}</h2>
+      <p className="tl-what">
+        {c.type === "privacy" ? "Privacy policy" : "Terms of service"}, {c.sentences} sentence{c.sentences === 1 ? "" : "s"} changed
+      </p>
+      {c.rating && <RatingMove rating={c.rating} />}
+      {answers.length > 0 && (
+        <ul className="tl-ans">
+          {answers.map((a) => (
+            <li key={a.question}>
+              <b>{a.question}</b>
+              <del>{a.was}</del> <ins>{a.now}</ins>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Edits edits={c.edits.slice(0, FIRST)} />
+      {more.length > 0 && (
+        <details>
+          <summary>
+            Show {more.length} more sentence{more.length === 1 ? "" : "s"}
+          </summary>
+          <Edits edits={more} />
+          {left > 0 && (
+            <p className="tl-left">
+              And {left} smaller one{left === 1 ? "" : "s"}. <a href={c.url} target="_blank" rel="noopener noreferrer">Read the whole document<span aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+            </p>
+          )}
+        </details>
+      )}
+    </li>
+  )
+}
+
 async function History({ params }: { params: PageProps<"/site/[domain]/history">["params"] }) {
   const domain = await domainOf(params)
   const report = `/site/${encodeURIComponent(domain)}`
@@ -53,21 +109,31 @@ async function History({ params }: { params: PageProps<"/site/[domain]/history">
   }
   // nothing stored: there is no history page for it
   if (!site.documents.length) notFound()
-  const changes = site.documents.reduce((n, d) => n + d.changes_detected, 0)
+  // the page still stands without them: it says what we keep
+  const changes = await getSiteChanges(domain).then((r) => r.changes, () => null)
   return (
     <>
-      <p className="lbl mono">Change history</p>
       <h1>How {domain}’s documents changed</h1>
       <p className="hist-lede">
-        {changes === 0
-          ? "No changes yet. We keep checking."
-          : `${changes} change${changes === 1 ? "" : "s"} so far. We keep checking.`}
+        {changes === null
+          ? "The list of changes is unavailable right now. Try again in a minute."
+          : changes.length === 0
+            ? "Nothing they say has changed since we first read them. We keep checking."
+            : "Every change we’ve found, newest first. Struck words are gone and underlined words are new."}
       </p>
+      {changes && changes.length > 0 && (
+        <ol className="tl">
+          {changes.map((c) => (
+            <Change key={c.id} c={c} />
+          ))}
+        </ol>
+      )}
+      <h2 className="kept-h">The copies we keep</h2>
       <ul className="hist">
         {site.documents.map((d) => (
           <li key={d.type}>
             <div>
-              <h2>{d.type === "privacy" ? "Privacy policy" : "Terms of service"}</h2>
+              <h3>{d.type === "privacy" ? "Privacy policy" : "Terms of service"}</h3>
               {/* last checked: the newest read of the document at its address,
                   not when the version shown was first stored (fetched_at) */}
               <p className="mono hist-when">last checked {shortDate(d.checked_at ?? d.fetched_at)}</p>
@@ -81,8 +147,6 @@ async function History({ params }: { params: PageProps<"/site/[domain]/history">
               </div>
               <p className="hist-count">
                 {d.versions_stored} version{d.versions_stored === 1 ? "" : "s"} stored
-                {d.changes_detected > 0 &&
-                  `, ${d.changes_detected} change${d.changes_detected === 1 ? "" : "s"}`}
               </p>
               <a href={d.url} target="_blank" rel="noopener noreferrer">
                 Read the current one<span aria-hidden="true"> ↗</span>
@@ -92,9 +156,9 @@ async function History({ params }: { params: PageProps<"/site/[domain]/history">
           </li>
         ))}
       </ul>
-      <p className="note">A timeline of what each change said is coming. For now we show what we keep.</p>
       <nav className="rep-more" aria-label="More about this site">
         <Link href={report}>Back to the {domain} report →</Link>
+        <Link href="/changes">What changed on other sites →</Link>
       </nav>
     </>
   )
